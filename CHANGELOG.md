@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 (2026-12-02)
+
+- **fix(deps):** npm override `ws@^8.23.0` for GHSA-37g9-w4hg-h9qr (#179).
+
+- **fix(search):** the search box shows an error, not a blank answer, when a 200 response carries a bad stream (#128).
+
+- **fix(sitemap):** `lastmod` is read from frontmatter only, and nested posts are included (#129).
+
+- **fix(ci):** the coverage job runs the real test suite (fc#2279, #159).
 
 - **docs(site): Pagefeather 0.2.0 pre-alpha.**
   - The Pagefeather project card notes the 0.2.0 pre-alpha release (2026-11-28) for testers on approach A and links www.pagefeather.dev.
