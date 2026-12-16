@@ -1,22 +1,23 @@
 ---
-title: "Pagefeather off Cloudflare: experimental paths for Bunny.net, Wasmer Edge and Deno"
-seoTitle: "Pagefeather experimental edges: Bunny.net, Wasmer, Deno"
-description: "Pagefeather's WordPress engine now has three experimental paths outside Cloudflare: Bunny.net Edge Scripting, Wasmer Edge on a WASIX build, and a local Deno runtime. What each one runs, what we measured, and what is not done."
-seoDescription: "Three experimental Pagefeather paths: Bunny.net Edge Scripting, Wasmer Edge (WASIX) and local Deno. What runs, what we measured, and the limits."
+title: "Pagefeather off Cloudflare: experimental paths for Bunny.net, Wasmer Edge, Gcore FastEdge and Deno"
+seoTitle: "Pagefeather on Bunny, Wasmer, FastEdge and Deno"
+description: "Pagefeather's WordPress engine now has four experimental paths outside Cloudflare: Bunny.net Edge Scripting, Wasmer Edge on a WASIX build, Gcore FastEdge on standard WASI, and a local Deno runtime. What each one runs, what we measured, and what is not done."
+seoDescription: "Four experimental Pagefeather paths: Bunny.net, Wasmer Edge (WASIX), Gcore FastEdge (WASI) and local Deno. What runs, what we measured, the limits."
 pubDate: 2026-12-16T18:00:00.000Z
+updatedDate: 2026-12-16T23:00:00.000Z
 tags: ["wordpress", "woocommerce", "php", "cloudflare"]
 draft: false
 ---
 
-[Pagefeather](https://www.pagefeather.dev/) runs WordPress and WooCommerce as WebAssembly on Cloudflare Workers, in your own account. The [0.5.0 post](/blog/pagefeather-0-5-0/) said the supported paths run on Cloudflare only. That is still true. What changed since 0.5.0 is that the same engine now has three **experimental** paths on other platforms.
+[Pagefeather](https://www.pagefeather.dev/) runs WordPress and WooCommerce as WebAssembly on Cloudflare Workers, in your own account. The [0.5.0 post](/blog/pagefeather-0-5-0/) said the supported paths run on Cloudflare only. That is still true. What changed since 0.5.0 is that the same engine now has four **experimental** paths on other platforms.
 
-All three are on `main` and in no release. Use a throwaway account and test data. Do not run a real site or a real shop on them. Each one runs in an account you own, and there is no hosted Pagefeather service on any of them.
+All four are on `main` and in no release. Use a throwaway account and test data. Do not run a real site or a real shop on them. Each one runs in an account you own, and there is no hosted Pagefeather service on any of them.
 
 ## Why look past Cloudflare at all
 
 The engine is PHP compiled to WebAssembly plus a JavaScript host. Nothing in the PHP half knows it runs in a Worker. We wanted to know how much of the Cloudflare glue was real dependency and how much was habit. The fastest way to learn that is to move the engine and see what breaks.
 
-The order was: a local Deno host first (no account, quick loop), then Bunny.net Edge Scripting (a Deno-based edge), then Wasmer Edge with a different build of PHP. Each step reused the one before it.
+The order was: a local Deno host first (no account, quick loop), then Bunny.net Edge Scripting (a Deno-based edge), then Wasmer Edge with a different build of PHP, then Gcore FastEdge on plain standard WASI. Each step reused what the one before it taught us.
 
 ## Deno, on your own machine
 
@@ -77,10 +78,27 @@ That is one client on macOS and one run, so read it as a first reading, not a be
 
 Not done: the path serves through PHP's development HTTP server, and a supported path needs a production HTTP host. Media uploads need a Wasmer volume, which Wasmer offers in one region (Roubaix) today. Recovering uploads over Wasmer's S3 endpoint took four attempts to get a byte-exact check ([rows](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/results.md#wasix-wasmer-uploads-recovery-over-s3)). No conformance suite has run on this path.
 
+## Gcore FastEdge, on standard WASI
+
+FastEdge was the hardest test of the four. It runs a standard WASI HTTP component: no JavaScript host, no sockets, no server process, and a short execution limit for each request. The [standard WASI path](https://github.com/skyphusion-labs/pagefeather/blob/main/research/wasi-edge/README.md) builds PHP and WordPress into one component with the PHP embed SAPI. It uses a PHP 8.5 SDK, not the pinned Pagefeather engine.
+
+A component keeps no state between requests. So each request loads a SQLite snapshot of the site, and a write saves a new snapshot through an HTTPS bridge to a D1 database in your Cloudflare account. Each write carries a revision number, so two writers cannot silently overwrite each other.
+
+What we measured on FastEdge pay-as-you-go ([rows](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/results.md#standard-wasi-on-gcore-fastedge)):
+
+- The seeded WordPress 7.2 home page passed **12 of 12** requests at concurrency four, median 447.7 ms.
+- WordPress created a post in 545 ms, and a separate REST read after restore found it. Of two concurrent writes with the same revision, one committed and the other got HTTP 412.
+- With an application password, a REST create returned 201 and an edit 200. A new app pointed at the same bridge served the saved post.
+- Login, the dashboard and core CSS and JavaScript worked, with the runtime and the browser assets in separate apps. One app with both exceeded the plan's memory limit on the first page.
+- A guest page cache served a hit in 220 ms against a 496 ms render, and cookies and authorization bypassed it.
+- A PNG and a WOFF2 font saved and downloaded byte for byte. Mail goes through an HTTP relay, because the PHP SDK has no TCP sockets.
+
+Not done: WooCommerce. A full bank-transfer checkout passed in the local runners, at the same 128 MiB limit. On hosted FastEdge, no checkout has completed in any of the 52 recorded WooCommerce runs, across many packing and memory variants. The usual answer was HTTP 532, the execution limit, and sometimes on the catalog or add-to-cart step too. There is no CLI path yet; the [readiness list](https://github.com/skyphusion-labs/pagefeather/blob/main/research/wasi-edge/HANDOFF.md) says what one needs ([#2710](https://github.com/skyphusion-labs/pagefeather/issues/2710)).
+
 ## What this means for Pagefeather
 
 Nothing changes for the supported paths. The recommended setup is still MySQL on Azure, on Cloudflare Workers Paid. The built-in database path still runs [pagefeather.dev](https://www.pagefeather.dev/).
 
-What the experiments bought is a cleaner engine. Code that was quietly Cloudflare-specific now sits behind a seam: SMTP submission is shared across Workers and Deno ([#2517](https://github.com/skyphusion-labs/pagefeather/pull/2517)), and the SQL driver work started in Deno. A path leaves "experimental" the same way the Cloudflare paths did: conformance runs against stock, a stranger run from the docs alone, and results rows for every claim. None of the three is there yet.
+What the experiments bought is a cleaner engine. Code that was quietly Cloudflare-specific now sits behind a seam: SMTP submission is shared across Workers and Deno ([#2517](https://github.com/skyphusion-labs/pagefeather/pull/2517)), and the SQL driver work started in Deno. A path leaves "experimental" the same way the Cloudflare paths did: conformance runs against stock, a stranger run from the docs alone, and results rows for every claim. None of the four is there yet.
 
 If you try one, use your own account and test data, and please tell us what broke in [#1557](https://github.com/skyphusion-labs/pagefeather/issues/1557).
