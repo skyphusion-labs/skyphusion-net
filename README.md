@@ -1,6 +1,6 @@
 # skyphusion-net
 
-Engineering blog of [Conrad Rockenhaus](https://github.com/skyphusion) at **https://skyphusion.net**. Astro 7 site, markdown-authored, prerendered to static HTML, served from a Cloudflare Worker.
+Engineering blog of [Conrad Rockenhaus](https://github.com/skyphusion) at **https://skyphusion.net**. The flagship product is [Pagefeather](https://www.pagefeather.dev/), WordPress and WooCommerce on Cloudflare Workers (pre-alpha, no hosted service). Astro 7 site, markdown-authored, prerendered to static HTML, served from a Cloudflare Worker.
 
 ## What ships today vs wishlist
 
@@ -87,7 +87,7 @@ None. The site loads no analytics script. The self-hosted Umami tag was removed 
 
 | URL | Source | Notes |
 | --- | --- | --- |
-| `/` | `src/pages/index.astro` | Featured post + recent list |
+| `/` | `src/pages/index.astro` | Flagship (Pagefeather) hero, featured Pagefeather posts, recent list |
 | `/about/` | `src/pages/about.md` | About page |
 | `/projects/` | `src/pages/projects.astro` | Curated project cards |
 | `/blog/` | `src/pages/blog/index.astro` | All posts |
@@ -181,11 +181,11 @@ Custom domains are in `wrangler.jsonc` (`skyphusion.net`, `www.skyphusion.net`).
 | Goal | Edit |
 | --- | --- |
 | Branding / nav / footer | `src/layouts/BaseLayout.astro` |
-| Homepage hero / featured post | `src/pages/index.astro` (`FEATURED_SLUG`) |
-| Project cards | `src/lib/projects.ts` |
+| Homepage hero / featured posts | `src/pages/index.astro`; the Featured list is `PAGEFEATHER_SLUGS` in `src/lib/seo.ts` |
+| Project cards (Pagefeather is the flagship and stays first) | `src/lib/projects.ts` |
 | Colors / typography | `:root` variables in `BaseLayout.astro` |
 | Allowed frontmatter fields | `src/content.config.ts` |
-| SEO defaults | `src/lib/seo.ts` |
+| SEO defaults (site description and keywords lead with Pagefeather) | `src/lib/seo.ts` |
 
 ## Wishlist (not built)
 

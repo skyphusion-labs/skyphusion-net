@@ -8,6 +8,53 @@ export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 export const DEFAULT_OG_IMAGE_ALT =
   'skyphusion.net: engineering notes on open source AI, Cloudflare Workers, and self-hosted infrastructure by Conrad Rockenhaus.';
 
+export const FLAGSHIP_NAME = 'Pagefeather';
+export const FLAGSHIP_SITE = 'https://www.pagefeather.dev/';
+export const FLAGSHIP_REPO = 'https://github.com/skyphusion-labs/pagefeather';
+
+/** Site-wide description. Pagefeather leads; the order is a tested contract (seo.test.ts). */
+export const SITE_DESCRIPTION =
+  'Pagefeather: WordPress and WooCommerce on Cloudflare Workers, in your own account (pre-alpha, GPL-2.0-or-later, no hosted service). Plus Postern and Vivijure.';
+
+/** Site-wide keywords. Pagefeather terms lead; the order is a tested contract (seo.test.ts). */
+export const SITE_KEYWORDS = [
+  'Pagefeather',
+  'WordPress on Cloudflare',
+  'WooCommerce on Cloudflare Workers',
+  'WordPress edge hosting',
+  'WordPress WebAssembly',
+  'Cloudflare Workers',
+  'Postern',
+  'Vivijure',
+  'Skyphusion Labs',
+] as const;
+
+/** Blog posts about Pagefeather, by slug. Any featured list shows these first. */
+export const PAGEFEATHER_SLUGS = [
+  'pagefeather-experimental-edges',
+  'pagefeather-0-5-0',
+  'wordpress-on-cloudflare',
+] as const;
+
+export function isPagefeatherSlug(slug: string): boolean {
+  return (PAGEFEATHER_SLUGS as readonly string[]).includes(slug);
+}
+
+/** Stable sort: Pagefeather posts first, each group keeps its input order. */
+export function pagefeatherFirst<T extends { id: string }>(posts: T[]): T[] {
+  return [...posts.filter((p) => isPagefeatherSlug(p.id)), ...posts.filter((p) => !isPagefeatherSlug(p.id))];
+}
+
+export const FLAGSHIP_LICENSE_URL = 'https://spdx.org/licenses/GPL-2.0-or-later.html';
+
+/** Maps the SPDX ids we publish to their SPDX page. */
+export function licenseUrl(spdx: string): string {
+  return `https://spdx.org/licenses/${spdx}.html`;
+}
+
+export const NON_AFFILIATION =
+  'Not affiliated with or endorsed by WordPress.org or the WordPress Foundation, Automattic (WooCommerce), Cloudflare, or the PHP Group. WordPress is a registered trademark of the WordPress Foundation; WooCommerce is a trademark of Automattic.';
+
 export const PUBLIC_RECORD_URL = 'https://rockenhaus.net/' as const;
 
 export const SOCIAL_PROFILES = [
@@ -25,6 +72,8 @@ export const SOCIAL_PROFILES = [
 ] as const;
 
 export const PRODUCT_URLS = [
+  'https://github.com/skyphusion-labs/pagefeather',
+  'https://www.pagefeather.dev',
   'https://github.com/skyphusion-labs/prism',
   'https://github.com/skyphusion-labs/postern',
   'https://github.com/skyphusion-labs/the-hollow-grid',
@@ -150,8 +199,17 @@ export function webSiteJsonLd(site: string) {
     '@type': 'WebSite',
     name: SITE_NAME,
     url: `${origin}/`,
-    description:
-      'Engineering blog by Conrad Rockenhaus: free AGPL open source AI film studio (Vivijure), Postern mailbox for agents, Cloudflare Workers infrastructure, and self-hosted systems from Skyphusion Labs.',
+    description: SITE_DESCRIPTION,
+    keywords: SITE_KEYWORDS.join(', '),
+    about: {
+      '@type': 'SoftwareSourceCode',
+      name: FLAGSHIP_NAME,
+      url: FLAGSHIP_SITE,
+      codeRepository: FLAGSHIP_REPO,
+      license: FLAGSHIP_LICENSE_URL,
+      description:
+        'WordPress and WooCommerce on Cloudflare Workers, in your own account. Pre-alpha. There is no hosted Pagefeather service.',
+    },
     author: {
       '@type': 'Person',
       name: AUTHOR_NAME,
@@ -182,7 +240,7 @@ export function blogJsonLd(site: string) {
     name: `${SITE_NAME} blog`,
     url: `${origin}/blog/`,
     description:
-      'Engineering posts on Vivijure, Postern, Prism, Cloudflare Workers, and self-hosted open source from Skyphusion Labs.',
+      'Engineering posts on Pagefeather (WordPress on Cloudflare Workers), Postern, Vivijure, Prism, and self-hosted open source from Skyphusion Labs.',
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
@@ -200,7 +258,7 @@ export function personJsonLd(site: string) {
     email: AUTHOR_EMAIL,
     url: `${origin}/about/`,
     description:
-      'Conrad Rockenhaus builds open source AI and Cloudflare infrastructure. Public Michigan court record at rockenhaus.net.',
+      'Conrad Rockenhaus builds Pagefeather (WordPress on Cloudflare Workers), open source AI and Cloudflare infrastructure. Public Michigan court record at rockenhaus.net.',
     sameAs: [...SOCIAL_PROFILES, ...PRODUCT_URLS],
     jobTitle: 'Independent developer',
     worksFor: {
@@ -211,6 +269,7 @@ export function personJsonLd(site: string) {
         'https://github.com/skyphusion-labs',
         'https://github.skyphusion.org',
         'https://github.skyphusion.net',
+        'https://www.pagefeather.dev',
         'https://vivijure.dev',
       ],
     },
@@ -219,7 +278,7 @@ export function personJsonLd(site: string) {
 
 export function projectsJsonLd(
   site: string,
-  projects: { name: string; description: string; repo?: string; site?: string; demo?: string; language?: string }[],
+  projects: { name: string; description: string; repo?: string; site?: string; demo?: string; language?: string; license?: string }[],
 ) {
   const origin = siteOrigin(site);
   return {
@@ -240,6 +299,7 @@ export function projectsJsonLd(
         ...(project.site || project.repo ? { url: project.site ?? project.repo } : {}),
         ...(project.repo ? { codeRepository: project.repo } : {}),
         ...(project.language ? { programmingLanguage: project.language } : {}),
+        ...(project.license ? { license: licenseUrl(project.license) } : {}),
         author: {
           '@type': 'Person',
           name: AUTHOR_NAME,

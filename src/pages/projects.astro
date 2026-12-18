@@ -29,7 +29,7 @@ const jsonLd = [
 ---
 <BaseLayout
   title="Open source projects from Skyphusion Labs"
-  description="Open source from Skyphusion Labs: Postern email for humans and agents, the Vivijure AI film studio, Prism, Skyphusion AI for WordPress, and more."
+  description="Open source from Skyphusion Labs: Pagefeather (WordPress on Cloudflare Workers), Postern email for agents, the Vivijure AI film studio, Prism, and more."
   jsonLd={jsonLd}
 >
   <h1>Projects</h1>
@@ -37,7 +37,7 @@ const jsonLd = [
     Open source tools from <a href="https://skyphusion.org">Skyphusion Labs</a> and
     <a href="https://github.com/skyphusion-labs">github.com/skyphusion-labs</a>, built on Cloudflare Workers,
     self-hosted GPU, and boring infrastructure. Flagship:
-    <a href="https://vivijure.dev">Vivijure</a>, a free AGPL-3.0 AI film studio.
+    <a href="https://www.pagefeather.dev/">Pagefeather</a>, WordPress and WooCommerce on Cloudflare Workers (pre-alpha).
     Write-ups are linked on the projects that have one.
   </p>
 
@@ -46,6 +46,7 @@ const jsonLd = [
       <li>
         <h2>{project.name}</h2>
         <p class="description">{project.description}</p>
+        {project.flagship && <p class="status flagship">flagship</p>}
         {project.status && <p class="status">{project.status}</p>}
         {linksOf(project).length > 0 && (
           <p class="links">
@@ -113,6 +114,11 @@ const jsonLd = [
     border: 1px solid var(--accent);
     border-radius: 3px;
     padding: 0.125rem 0.5rem;
+  }
+  .flagship {
+    background: var(--accent);
+    color: var(--bg, #fff);
+    margin-right: 0.5rem;
   }
   .tags {
     margin: 0;

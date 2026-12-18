@@ -28,4 +28,17 @@ describe('projects data', () => {
       for (const u of urlsOf(p)) if (u.startsWith('/')) expect(u.endsWith('/')).toBe(true);
     }
   });
+
+  it('Pagefeather is the flagship: first in the list, the only flagship, above every Vivijure card', () => {
+    expect(PROJECTS[0].name).toBe('Pagefeather');
+    expect(PROJECTS.filter((p) => p.flagship)).toHaveLength(1);
+    expect(PROJECTS[0].flagship).toBe(true);
+    const firstVivijure = PROJECTS.findIndex((p) => /vivijure/i.test(p.name));
+    expect(firstVivijure).toBeGreaterThan(0);
+  });
+
+  it('states the Pagefeather limits next to the claim: pre-alpha, no hosted service', () => {
+    expect(PROJECTS[0].description).toMatch(/pre-alpha/);
+    expect(PROJECTS[0].description).toMatch(/no hosted Pagefeather service/i);
+  });
 });

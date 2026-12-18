@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/AboutLayout.astro
 title: "About Conrad Rockenhaus, skyphusion.net"
-description: "Conrad Rockenhaus builds free AGPL open source software with Skyphusion Labs: the Vivijure AI film studio, Prism, Postern, The Hollow Grid, and more."
+description: "Conrad Rockenhaus builds open source software with Skyphusion Labs: Pagefeather (WordPress on Cloudflare Workers), Postern, Vivijure, Prism, and more."
 ---
 
 # About
@@ -10,11 +10,15 @@ I'm **Conrad Rockenhaus**: independent developer, infrastructure operator, and N
 
 ## What I build
 
-The flagship is **[Vivijure](https://github.com/skyphusion-labs/vivijure)**, a self-hosted AI film studio I wrote with my crew at [Skyphusion Labs](https://skyphusion.org). Storyboard, cast, render orchestration on Cloudflare Workers, swappable GPU backends (your own iron, RunPod by the second, or cloud i2v APIs), and a [CPU container media stack](https://github.com/skyphusion-labs/vivijure-cf/tree/main/containers) so concat, mux, and finishing work stay off the GPU bill. **Free, AGPL-3.0, not for sale, never gated.** Meet it at [vivijure.dev](https://vivijure.dev).
+The flagship is **[Pagefeather](https://www.pagefeather.dev/)**: WordPress and WooCommerce on Cloudflare Workers, in your own account. It builds PHP as WebAssembly, with a thin host layer for each edge platform. Cloudflare Workers is the only supported platform; Bunny.net and Azion are in Preview, and Wasmer Edge, Gcore FastEdge and Deno are in Research. It is GPL-2.0-or-later and pre-alpha (latest release 0.5.0). There is no hosted Pagefeather service, and you pay your own platform bills. The code is at [github.com/skyphusion-labs/pagefeather](https://github.com/skyphusion-labs/pagefeather).
 
-Around that sits **[Prism](https://github.com/skyphusion-labs/prism)** (multimodal AI playground), **[Postern](https://github.com/skyphusion-labs/postern)** (email for humans and agents), **[The Hollow Grid](https://github.com/skyphusion-labs/the-hollow-grid)** (federated MUD), **[Common Thread](https://github.com/skyphusion-labs/common-thread)** (OSINT attribution), and more. All open source. All yours to fork.
+Also large is **[Vivijure](https://github.com/skyphusion-labs/vivijure)**, a self-hosted AI film studio I wrote with my crew at [Skyphusion Labs](https://skyphusion.org). Storyboard, cast, render orchestration on Cloudflare Workers, swappable GPU backends (your own iron, RunPod by the second, or cloud i2v APIs), and a [CPU container media stack](https://github.com/skyphusion-labs/vivijure-cf/tree/main/containers) so concat, mux, and finishing work stay off the GPU bill. **Free, AGPL-3.0, not for sale, never gated.** Meet it at [vivijure.dev](https://vivijure.dev).
+
+Around those sits **[Prism](https://github.com/skyphusion-labs/prism)** (multimodal AI playground), **[Postern](https://github.com/skyphusion-labs/postern)** (email for humans and agents), **[The Hollow Grid](https://github.com/skyphusion-labs/the-hollow-grid)** (federated MUD), **[Common Thread](https://github.com/skyphusion-labs/common-thread)** (OSINT attribution), and more. All open source. All yours to fork.
 
 ## Skyphusion Labs
+
+Pagefeather is not affiliated with or endorsed by WordPress.org or the WordPress Foundation, Automattic (WooCommerce), Cloudflare, or the PHP Group.
 
 Everything ships under **[github.com/skyphusion-labs](https://github.com/skyphusion-labs)**. The lab's home page is [skyphusion.org](https://skyphusion.org); the org's GitHub landing page is [github.skyphusion.org](https://github.skyphusion.org).
 

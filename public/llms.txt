@@ -1,8 +1,9 @@
 # skyphusion.net
 
-> Engineering blog by Conrad Rockenhaus / Skyphusion Labs.
+> Engineering blog by Conrad Rockenhaus / Skyphusion Labs. Our flagship is Pagefeather, WordPress on Cloudflare Workers.
 
 ## Primary products
+- Pagefeather (flagship; WordPress and WooCommerce on Cloudflare Workers, in your own account; pre-alpha, GPL-2.0-or-later, latest release 0.5.0; Cloudflare Workers is the only supported platform; no hosted service): https://www.pagefeather.dev/ · https://github.com/skyphusion-labs/pagefeather
 - Vivijure (self-hosted AI film studio): https://vivijure.dev
 - Postern (mailbox for humans and agents): https://github.com/skyphusion-labs/postern
 - Prism (multimodal AI playground, 1.0 line): https://play.skyphusion.org
@@ -13,8 +14,10 @@
 - Org code: https://github.com/skyphusion-labs
 
 ## Key posts
+- Pagefeather multi-edge (Preview and Research paths): https://skyphusion.net/blog/pagefeather-experimental-edges/
+- Pagefeather 0.5.0 (Azure MySQL, npx install): https://skyphusion.net/blog/pagefeather-0-5-0/
 - Pagefeather (matrix and Workers for Platforms framework): https://skyphusion.net/blog/wordpress-on-cloudflare/
-- Pagefeather 0.2.0 (pre-alpha, 2026-11-28; site https://www.pagefeather.dev/): https://github.com/skyphusion-labs/pagefeather/releases/tag/v0.2.0
+- Pagefeather releases: https://github.com/skyphusion-labs/pagefeather/releases
 - Skyphusion AI for WordPress (v0.6.3): https://skyphusion.net/blog/skyphusion-ai/
 - Zaraz Consent must-use drop-in (v0.1.0): https://skyphusion.net/blog/zaraz-consent/
 - Postern v1.7.0 read scope: https://skyphusion.net/blog/postern-v1-7/
