@@ -174,7 +174,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'GGC',
     description:
-      'The GGC store at ggc.sh: a WooCommerce example on Pagefeather b-dosql. There is no store Container.',
+      'The GGC store at ggc.sh: a WooCommerce example on Pagefeather with MySQL (Azure, through Hyperdrive). There is no store Container.',
     site: 'https://ggc.sh/',
     tags: ['woocommerce', 'wordpress', 'cloudflare'],
   },
