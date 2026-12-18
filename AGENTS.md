@@ -62,3 +62,7 @@ Do not put a secret in a tracked file, a log, or an issue. Use `npm run preview`
 Use Conventional Commits. The body says why. A version moves only in a release pull request. A new post does not bump the version. Tags use the `v*` form.
 
 The public handle is `skyphusion`. X links on this site use https://x.com/rockrockenhaus.
+
+## Merging
+
+The required checks include `codeql-gate / gate`, which reads the CodeQL analysis of the exact commit being merged (the pull request merge commit, or the merge queue group commit).
