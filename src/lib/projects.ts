@@ -15,6 +15,10 @@ export type Project = {
   post?: string;
   /** GitHub's measured primary language, when there is one. */
   language?: string;
+  /** SPDX id of the project's licence, when a card states one. */
+  license?: string;
+  /** The flagship product. Exactly one project has this, and it is listed first (projects.test.ts). */
+  flagship?: boolean;
   /** Shown as a badge. */
   status?: 'in development';
   /** More links for a card that covers several repositories. */
@@ -25,6 +29,22 @@ export type Project = {
 const GH = 'https://github.com/skyphusion-labs/';
 
 export const PROJECTS: Project[] = [
+  {
+    name: 'Pagefeather',
+    flagship: true,
+    license: 'GPL-2.0-or-later',
+    description:
+      'The Skyphusion flagship, GPL-2.0-or-later. WordPress and WooCommerce on edge platforms, in your own accounts: PHP as WebAssembly with a thin host layer for each platform. Cloudflare Workers is the only supported platform (Durable Object SQLite, or MySQL through Hyperdrive). Bunny.net and Azion are in Preview; Wasmer Edge, Gcore FastEdge and Deno are in Research. Latest release 0.5.0 (pre-alpha). There is no hosted Pagefeather service; you pay your own platform bills. WooCommerce is not supported on Workers Free. Read the known limitations before you build.',
+    repo: `${GH}pagefeather`,
+    site: 'https://www.pagefeather.dev/',
+    post: '/blog/wordpress-on-cloudflare/',
+    language: 'PHP',
+    more: [
+      { label: '0.5.0 post', url: '/blog/pagefeather-0-5-0/' },
+      { label: 'Multi-edge post', url: '/blog/pagefeather-experimental-edges/' },
+    ],
+    tags: ['wordpress', 'woocommerce', 'cloudflare', 'php'],
+  },
   {
     name: 'Postern',
     description:
@@ -153,15 +173,6 @@ export const PROJECTS: Project[] = [
     post: '/blog/skyphusion-ai/',
     language: 'PHP',
     tags: ['wordpress', 'woocommerce', 'ai', 'cloudflare'],
-  },
-  {
-    name: 'Pagefeather',
-    description:
-      'Many WordPress sites and WooCommerce stores on your own Workers for Platforms account. The default site is one Durable Object with checkout. Approach A scales out. 0.2.0 (pre-alpha, 2026-11-28) is out for testers on approach A, MySQL through Hyperdrive. The measured research matrix ships with the framework.',
-    repo: `${GH}pagefeather`,
-    site: 'https://www.pagefeather.dev/',
-    post: '/blog/wordpress-on-cloudflare/',
-    tags: ['wordpress', 'woocommerce', 'cloudflare', 'php'],
   },
   {
     name: 'Zaraz Consent',

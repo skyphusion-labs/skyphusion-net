@@ -9,8 +9,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 <BaseLayout
-  title="Engineering blog: Vivijure, Postern, Prism, Cloudflare"
-  description="Posts on email for agents (Postern), self-hosted AI film (Vivijure), multimodal AI (Prism), security tooling and Cloudflare Workers, from Skyphusion Labs."
+  title="Engineering blog: Pagefeather, Postern, Vivijure, Cloudflare"
+  description="Posts on Pagefeather (WordPress on Cloudflare Workers), Postern, Vivijure, Prism, security tooling and Cloudflare Workers, from Skyphusion Labs."
   jsonLd={blogJsonLd(site)}
 >
   <h1>Blog</h1>

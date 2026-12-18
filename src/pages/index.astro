@@ -1,35 +1,34 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { webSiteJsonLd } from '../lib/seo';
+import { PAGEFEATHER_SLUGS, SITE_DESCRIPTION, pagefeatherFirst, webSiteJsonLd } from '../lib/seo';
 
 const site = Astro.site?.href ?? 'https://skyphusion.net';
-
-// Featured post slug. Set to null to hide the Featured section entirely.
-const FEATURED_SLUG: string | null = 'wordpress-on-cloudflare';
 
 const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const featured = FEATURED_SLUG
-  ? allPosts.find((p) => p.id === FEATURED_SLUG)
-  : undefined;
+// Featured: the Pagefeather posts (flagship), newest first. Empty hides the section.
+const featured = pagefeatherFirst(allPosts).filter((p) => (PAGEFEATHER_SLUGS as readonly string[]).includes(p.id));
 
-// Hide the featured post from the recent list so it doesn't appear twice.
+// Hide the featured posts from the recent list so none appears twice.
+const featuredIds = new Set(featured.map((p) => p.id));
 const posts = allPosts
-  .filter((p) => p.id !== FEATURED_SLUG)
+  .filter((p) => !featuredIds.has(p.id))
   .slice(0, 10);
 ---
 <BaseLayout
-  title="Conrad Rockenhaus: Cloudflare, AI film studio, agent email, and self-hosting"
-  description="Engineering blog by Conrad Rockenhaus (Skyphusion Labs): Postern email for humans and agents, the Vivijure AI film studio, Prism, and Cloudflare Workers."
+  title="Conrad Rockenhaus: Pagefeather, WordPress on Cloudflare, agent email, and self-hosting"
+  description={SITE_DESCRIPTION}
   jsonLd={webSiteJsonLd(site)}
 >
   <h1>Conrad Rockenhaus / Skyphusion Labs engineering</h1>
   <p>
     Engineering blog and project hub for <a href="https://skyphusion.org">Skyphusion Labs</a>.
     Notes on Cloudflare, AI infrastructure, and open source systems we build and run.
-    Our flagship is <a href="https://vivijure.dev">Vivijure</a>, a free AGPL-3.0 AI film studio you own outright.
+    Our flagship is <a href="https://www.pagefeather.dev/">Pagefeather</a>: WordPress and WooCommerce on Cloudflare Workers, in your own account.
+    It is pre-alpha (latest release 0.5.0), and there is no hosted Pagefeather service.
+    <a href="https://vivijure.dev">Vivijure</a>, a free AGPL-3.0 AI film studio, is our other large project.
   </p>
   <p class="identity-links">
     <a href="https://github.com/skyphusion">GitHub</a>
@@ -48,18 +47,20 @@ const posts = allPosts
     <p>
       <a href="/projects/">View all projects</a>
       <span class="sep">/</span>
-      multimodal AI, film studio, Pagefeather, Discord roadies, OSINT attribution, federated MUD, searchable email on Workers.
+      Pagefeather (WordPress on Cloudflare), film studio, multimodal AI, Discord roadies, OSINT attribution, federated MUD, searchable email on Workers.
     </p>
   </section>
 
   {featured && (
     <section class="featured">
-      <h2>Featured</h2>
-      <p class="featured-item">
-        <a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
-      </p>
+      <h2>Featured: Pagefeather</h2>
+      {featured.map((post) => (
+        <p class="featured-item">
+          <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+        </p>
+      ))}
       <p class="featured-summary">
-        A measured matrix of WordPress and WooCommerce on Cloudflare, then a Workers for Platforms framework: WordPress sites in a Durable Object, stores on approach A with MySQL, provisioned by one command. The container store path is retired.
+        WordPress and WooCommerce on Cloudflare Workers, measured against stock WordPress. Cloudflare Workers is the only supported platform; Bunny.net and Azion are in Preview, and Wasmer Edge, Gcore FastEdge and Deno are in Research. GPL-2.0-or-later. Pre-alpha: read the known limitations first.
       </p>
     </section>
   )}
