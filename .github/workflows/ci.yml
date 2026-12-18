@@ -7,6 +7,8 @@ name: CI
 # anyway. This is just an Astro build + wrangler deploy with no fleet need.
 # The `ci` job (typecheck + build + vitest) satisfies the org required check on PRs.
 on:
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   pull_request:
