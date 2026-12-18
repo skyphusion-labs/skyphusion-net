@@ -4,7 +4,7 @@ seoTitle: "Pagefeather: WordPress on Cloudflare, measured"
 description: "If you already know WordPress, Pagefeather keeps the CMS you use. You leave the LAMP box. Sites scale to zero when idle. Cached pages come from the edge. We measure before we claim."
 seoDescription: "Pagefeather keeps the WordPress CMS you know. You leave the LAMP box. Sites scale to zero. We measure before we claim."
 pubDate: 2026-11-08T20:00:00.000Z
-updatedDate: 2026-11-17T15:00:00.000Z
+updatedDate: 2026-12-18T12:01:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "php"]
 draft: false
 ---
@@ -17,7 +17,9 @@ This project keeps that CMS and drops that box. You still get wp-admin. You stil
 
 A few Cloudflare words, in plain terms. A **Worker** is code that runs near the visitor. A **Durable Object** is one Cloudflare object that keeps a site's state. Here that state is PHP and its SQLite database. **R2** is object storage for uploads. You do not need those names to care about the result. You need them when you provision.
 
-A content site scales to zero while it is idle. A cacheable page comes from the edge. A light-to-moderate WooCommerce store can take an order in the same Durable Object. The CMS stays WordPress either way.
+A content site scales to zero while it is idle. A cacheable page comes from the edge. A WooCommerce store belongs on the MySQL path. The CMS stays WordPress either way.
+
+*Updated 2026-12-18:* this post first said a light-to-moderate store could run in the same Durable Object. We no longer recommend WooCommerce on the built-in database (b-dosql) until its write-loss defects are fixed ([#1572](https://github.com/skyphusion-labs/pagefeather/issues/1572)). Use MySQL for any store.
 
 Coming from a Linux box with Apache or nginx, PHP, and MySQL? Start at [docs/from-lamp-to-wfp.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/from-lamp-to-wfp.md). It maps your jobs onto this stack one to one. Then come back here for the research, or go to the framework docs for the commands.
 
@@ -71,13 +73,13 @@ WooCommerce, some plugins, and core upgrades rely on rollback. On plain `b-do` t
 
 The operator document is [docs/framework.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/framework.md). Two kinds of site share one dispatch namespace.
 
-**`wp`** is `b-dosql`. Think of it as one site in one place: PHP and its SQLite live in one Durable Object. The site deploys as a user Worker. Use it for a blog or brochure site. Use it for a light-to-moderate WooCommerce store. Checkout is measured on Workers Paid under the 128 MiB memory limit. `tests/woo.py` is green. Cached guest pages come from the edge. Cart, checkout, account, and logged-in pages always run PHP. That matches how you already think about cache plugins. Guests can hit cache. Shoppers cannot.
+**`wp`** is `b-dosql`. Think of it as one site in one place: PHP and its SQLite live in one Durable Object. The site deploys as a user Worker. Use it for a blog or brochure site. Checkout runs there and is measured on Workers Paid under the 128 MiB memory limit, but we no longer recommend it for a store (see the update above). `tests/woo.py` is green. Cached guest pages come from the edge. Cart, checkout, account, and logged-in pages always run PHP. That matches how you already think about cache plugins. Guests can hit cache. Shoppers cannot.
 
 **`a`** is the scale-out path. PHP still runs in a Worker. The database sits outside Cloudflare, the way a managed MySQL would. Hyperdrive reaches it. Use it when a store needs real concurrent traffic. See [docs/onboarding.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/onboarding.md).
 
 There is no container store on this framework. A store that outgrows b-dosql can move to approach A. It can also move back to a normal LAMP VPS. Leaving is allowed. That is the point of honest limits.
 
-[ggc.sh](https://ggc.sh) is the live WooCommerce example. It runs on Pagefeather b-dosql. Since 2026-11-15 its guest storefront pages cache at the edge. Product, shop, and category pages stay fresh for 30 s by default. Other guest pages stay fresh for 120 s. There is no store Container behind it. Open it if you want to click a real cart and checkout, not a diagram.
+[ggc.sh](https://ggc.sh) is the live WooCommerce example. It ran on Pagefeather b-dosql when this post was written; since 2026-12-12 it runs on MySQL (Azure, through Hyperdrive). Since 2026-11-15 its guest storefront pages cache at the edge. Product, shop, and category pages stay fresh for 30 s by default. Other guest pages stay fresh for 120 s. There is no store Container behind it. Open it if you want to click a real cart and checkout, not a diagram.
 
 ## One function, two callers
 

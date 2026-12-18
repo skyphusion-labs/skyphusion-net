@@ -4,6 +4,7 @@ seoTitle: "Pagefeather 0.5.0: Azure MySQL and one npx command"
 description: "What changed in Pagefeather between 0.2.0 and 0.5.0: Azure Database for MySQL is the recommended host, an attested npm package makes a site with no clone, and the built-in database stopped saying 'saved' for a write it lost. With the limits next to each one."
 seoDescription: "Pagefeather 0.2.0 to 0.5.0: Azure MySQL recommended, an attested npm package, honest write errors on b-dosql, and the measured limits."
 pubDate: 2026-12-14T12:00:00.000Z
+updatedDate: 2026-12-18T12:01:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "php"]
 draft: false
 ---
@@ -73,7 +74,7 @@ We did not fix that. 0.3.0 fixed the worse part: a request whose write was not k
 
 The engine also got lighter. The lazy-body engine loads OPcache bodies when it needs them, from hot and cold packs, and it is now the default pin ([#1556](https://github.com/skyphusion-labs/pagefeather/issues/1556)). The SQL driver's cache holds nothing on admin and REST paths (peak memory -15 MiB on a batch).
 
-On the 0.5.0 candidate, b-dosql passed 171 of 229 WooCommerce tests. In run #1682, on 0.3.0, it passed 82. Those are different runs, one each, so read the gap as a direction, not a measured gain. It is still a light shop, not a store. The release notes say it plainly: use MySQL for a store.
+On the 0.5.0 candidate, b-dosql passed 171 of 229 WooCommerce tests. In run #1682, on 0.3.0, it passed 82. Those are different runs, one each, so read the gap as a direction, not a measured gain. *Updated 2026-12-18:* we no longer recommend WooCommerce on b-dosql at all until its write-loss defects are fixed. Use MySQL for any store.
 
 ## Conformance against stock
 
