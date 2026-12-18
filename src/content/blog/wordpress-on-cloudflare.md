@@ -50,9 +50,9 @@ A speed number with no command and no date is not in this repo. The same test on
 
 Headless stayed off the product. WordPress keeps rendering the storefront. We document D. The framework does not provision it. If you want the classic admin and the classic theme output, that is the point.
 
-**C1** was stock WordPress in a Container with SQLite on disk and Litestream to R2. We retired it ([#214](https://github.com/skyphusion-labs/pagefeather/issues/214)). It measured well. b-dosql replaced it for stores. The CLI refuses `kind: shop`.
+**C1** was stock WordPress in a Container with SQLite on disk and Litestream to R2. We retired it ([#214](https://github.com/skyphusion-labs/pagefeather/issues/214)). It measured well. b-dosql replaced it. The CLI refuses `kind: shop`.
 
-The plan column decides more than the diagram does. On Workers Free, approach A stops at the CPU limit. The installer fails there. PHP inside a Durable Object fits Free for plain WordPress. A Durable Object gets a longer CPU budget than a Free Worker request. A light WooCommerce storefront can run on Free. Editing that store needs Workers Paid ([#638](https://github.com/skyphusion-labs/pagefeather/issues/638)). On Workers Paid, approach A passes the end-to-end script and a WooCommerce checkout. The tax is per-query time. Give Hyperdrive the database host name. A query measured about 7 ms. The same path by IP address measured about 44 ms. A Tunnel with Access measured about 100 ms.
+The plan column decides more than the diagram does. On Workers Free, approach A stops at the CPU limit. The installer fails there. PHP inside a Durable Object fits Free for plain WordPress. A Durable Object gets a longer CPU budget than a Free Worker request. WooCommerce does not install on Workers Free ([#2178](https://github.com/skyphusion-labs/pagefeather/issues/2178)), and we do not recommend it on b-dosql on any plan (see the update above). On Workers Paid, approach A passes the end-to-end script and a WooCommerce checkout. The tax is per-query time. Give Hyperdrive the database host name. A query measured about 7 ms. The same path by IP address measured about 44 ms. A Tunnel with Access measured about 100 ms.
 
 A2 is approach A with the database on PlanetScale. We measured it on 6 November 2026 on Paid. Install passed. End-to-end was 17 of 17. WooCommerce was 12 of 12. Queries took about 16 to 20 ms. PlanetScale is strict about SQL mode. Hyperdrive's default query cache lasts 60 seconds and does not invalidate on writes. That cache can serve a stale WordPress read. The deploy turns that cache off. Check the integration's auto-created config before you trust it.
 
@@ -77,9 +77,9 @@ The operator document is [docs/framework.md](https://github.com/skyphusion-labs/
 
 **`a`** is the scale-out path. PHP still runs in a Worker. The database sits outside Cloudflare, the way a managed MySQL would. Hyperdrive reaches it. Use it when a store needs real concurrent traffic. See [docs/onboarding.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/onboarding.md).
 
-There is no container store on this framework. A store that outgrows b-dosql can move to approach A. It can also move back to a normal LAMP VPS. Leaving is allowed. That is the point of honest limits.
+There is no container store on this framework. A store runs on approach A. It can also move back to a normal LAMP VPS. Leaving is allowed. That is the point of honest limits.
 
-[ggc.sh](https://ggc.sh) is the live WooCommerce example. It ran on Pagefeather b-dosql when this post was written; since 2026-12-12 it runs on MySQL (Azure, through Hyperdrive). Since 2026-11-15 its guest storefront pages cache at the edge. Product, shop, and category pages stay fresh for 30 s by default. Other guest pages stay fresh for 120 s. There is no store Container behind it. Open it if you want to click a real cart and checkout, not a diagram.
+[ggc.sh](https://ggc.sh) is the live WooCommerce example. It ran on Pagefeather b-dosql when this post was written. Since 2026-11-24 it runs on approach A, MySQL through Hyperdrive ([#1471](https://github.com/skyphusion-labs/pagefeather/issues/1471)); its database moved to Azure Database for MySQL on 2026-12-12 ([#2348](https://github.com/skyphusion-labs/pagefeather/issues/2348)). Since 2026-11-15 its guest storefront pages cache at the edge. Product, shop, and category pages stay fresh for 30 s by default. Other guest pages stay fresh for 120 s. There is no store Container behind it. Open it if you want to click a real cart and checkout, not a diagram.
 
 ## One function, two callers
 
@@ -87,7 +87,7 @@ There is no container store on this framework. A store that outgrows b-dosql can
 
 ```sh
 node deploy/provision/cli.mjs add --kind wp blog
-node deploy/provision/cli.mjs add --kind wp mystore
+node deploy/provision/cli.mjs add --kind wp docs
 node deploy/provision/cli.mjs add --kind a scaleout
 ```
 
@@ -111,7 +111,7 @@ One line stays open on purpose. The per-site dispatcher and the shared outbound 
 
 ## Where main is
 
-On 17 November 2026, `main` still treats a cell as measured only when `docs/results.md` names the command and the date. It also names the outcome. The store path is b-dosql. The LEAN engine ships. Remote OPcache packs are on by default. Conformance work against upstream WordPress and WooCommerce suites is underway ([#759](https://github.com/skyphusion-labs/pagefeather/issues/759)). Exact page-cache invalidation exists. It is off by default ([#296](https://github.com/skyphusion-labs/pagefeather/issues/296)). Those commits do not promote a cell by themselves.
+On 17 November 2026, `main` still treats a cell as measured only when `docs/results.md` names the command and the date. It also names the outcome. The store path was b-dosql then; it is approach A now. The LEAN engine ships. Remote OPcache packs are on by default. Conformance work against upstream WordPress and WooCommerce suites is underway ([#759](https://github.com/skyphusion-labs/pagefeather/issues/759)). Exact page-cache invalidation exists. It is off by default ([#296](https://github.com/skyphusion-labs/pagefeather/issues/296)). Those commits do not promote a cell by themselves.
 
 If you are a WordPress developer trying this for the first time, start with the LAMP translation doc. Then provision one `wp` site. Then open wp-admin. That is the honest path. Edge jargon can wait until you need it.
 
