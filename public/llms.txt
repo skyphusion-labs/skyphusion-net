@@ -3,7 +3,7 @@
 > Engineering blog by Conrad Rockenhaus / Skyphusion Labs. Our flagship is Pagefeather, WordPress on Cloudflare Workers.
 
 ## Primary products
-- Pagefeather (flagship; WordPress and WooCommerce on Cloudflare Workers, in your own account; pre-alpha, GPL-2.0-or-later, latest release 0.5.0; Cloudflare Workers is the only supported platform; no hosted service): https://www.pagefeather.dev/ · https://github.com/skyphusion-labs/pagefeather
+- Pagefeather (flagship; WordPress and WooCommerce on Cloudflare Workers, in your own account; pre-alpha, GPL-2.0-or-later, latest release 0.7.2; Cloudflare Workers is the only supported platform; no hosted service): https://www.pagefeather.dev/ · https://github.com/skyphusion-labs/pagefeather
 - Vivijure (self-hosted AI film studio): https://vivijure.dev
 - Postern (mailbox for humans and agents): https://github.com/skyphusion-labs/postern
 - Prism (multimodal AI playground, 1.0 line): https://play.skyphusion.org
@@ -14,6 +14,7 @@
 - Org code: https://github.com/skyphusion-labs
 
 ## Key posts
+- Pagefeather 0.7.2 (setup, status and storage cleanup): https://skyphusion.net/blog/pagefeather-0-7-2/
 - Pagefeather multi-edge (Preview and Research paths): https://skyphusion.net/blog/pagefeather-experimental-edges/
 - Pagefeather 0.5.0 (Azure MySQL, npx install): https://skyphusion.net/blog/pagefeather-0-5-0/
 - Pagefeather (matrix and Workers for Platforms framework): https://skyphusion.net/blog/wordpress-on-cloudflare/

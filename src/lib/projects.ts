@@ -34,13 +34,13 @@ export const PROJECTS: Project[] = [
     flagship: true,
     license: 'GPL-2.0-or-later',
     description:
-      'The Skyphusion flagship, GPL-2.0-or-later. WordPress and WooCommerce on edge platforms, in your own accounts: PHP as WebAssembly with a thin host layer for each platform. Cloudflare Workers is the only supported platform (Durable Object SQLite, or MySQL through Hyperdrive). Bunny.net and Azion are in Preview; Wasmer Edge, Gcore FastEdge and Deno are in Research. Latest release 0.5.0 (pre-alpha). There is no hosted Pagefeather service; you pay your own platform bills. WooCommerce is not supported on Workers Free. Read the known limitations before you build.',
+      'The Skyphusion flagship, GPL-2.0-or-later. WordPress and WooCommerce on edge platforms, in your own accounts: PHP as WebAssembly with a thin host layer for each platform. Cloudflare Workers is the only supported platform (Durable Object SQLite, or MySQL through Hyperdrive). Bunny.net and Azion are in Preview; Wasmer Edge, Gcore FastEdge and Deno are in Research. Latest release 0.7.2 (pre-alpha). There is no hosted Pagefeather service; you pay your own platform bills. WooCommerce is not supported on Workers Free. Read the known limitations before you build.',
     repo: `${GH}pagefeather`,
     site: 'https://www.pagefeather.dev/',
     post: '/blog/wordpress-on-cloudflare/',
     language: 'PHP',
     more: [
-      { label: '0.5.0 post', url: '/blog/pagefeather-0-5-0/' },
+      { label: '0.7.2 post', url: '/blog/pagefeather-0-7-2/' },
       { label: 'Multi-edge post', url: '/blog/pagefeather-experimental-edges/' },
     ],
     tags: ['wordpress', 'woocommerce', 'cloudflare', 'php'],

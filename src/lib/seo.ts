@@ -31,6 +31,7 @@ export const SITE_KEYWORDS = [
 
 /** Blog posts about Pagefeather, by slug. Any featured list shows these first. */
 export const PAGEFEATHER_SLUGS = [
+  'pagefeather-0-7-2',
   'pagefeather-experimental-edges',
   'pagefeather-0-5-0',
   'wordpress-on-cloudflare',
