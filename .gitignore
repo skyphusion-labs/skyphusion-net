@@ -10,7 +10,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# wrangler files
+# Cloudflare files
+.cloudflare/
 .wrangler
 .dev.vars*
 !.dev.vars.example

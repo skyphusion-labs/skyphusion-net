@@ -21,7 +21,7 @@ npm run deploy
 npm run generate-types
 ```
 
-`npm run dev` serves http://localhost:4321. `npm run typecheck` is `astro check`. Run it before you push. `npm run preview` builds, then runs `wrangler dev`. `npm run deploy` builds, then publishes the Worker. Set `CLOUDFLARE_ACCOUNT_ID` for that publish. CI on `main` publishes too.
+`npm run dev` serves http://localhost:4321. `npm run typecheck` is `astro check`. Run it before you push. `npm run preview` builds, then runs `astro preview`. `npm run deploy` builds, then publishes the Worker. Set `CLOUDFLARE_ACCOUNT_ID` for that publish. CI on `main` publishes too.
 
 The pull request gate is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). That workflow typechecks, builds, and runs Vitest. The smoke tests need a server on port 4321, or the static server CI starts. [`.github/workflows/coverage.yml`](.github/workflows/coverage.yml) is the coverage check.
 
@@ -37,9 +37,9 @@ Comments are absent. `giscus.app` is on the link check forbidden list.
 
 This site has no search page. Hosted search is retired. Do not restore `/search/` or the ask widget.
 
-`src/middleware.ts` redirects `www.skyphusion.net` to the apex. A fully static asset response does not run that file. `astro.config.mjs` uses the `@astrojs/cloudflare` adapter. `wrangler.jsonc` defines the Worker. Custom domains are `skyphusion.net` and `www.skyphusion.net`. Routes use `getStaticPaths`, so the build prerenders the pages. Code highlighting uses Shiki. The theme is `github-dark-dimmed`.
+`src/middleware.ts` redirects `www.skyphusion.net` to the apex. A fully static asset response does not run that file. `astro.config.mjs` uses the `@astrojs/cloudflare` adapter. `cloudflare.config.ts` defines the Worker. Custom domains are `skyphusion.net` and `www.skyphusion.net`. Routes use `getStaticPaths`, so the build prerenders the pages. Code highlighting uses Shiki. The theme is `github-dark-dimmed`.
 
-Do not hardcode `account_id`. If Worker code reads a binding, mirror it in a hand-authored `Env`. `npm run generate-types` refreshes `worker-configuration.d.ts`. That generated file stays gitignored.
+Do not hardcode `account_id`. If Worker code reads a binding, mirror it in a hand-authored `Env`. `npm run generate-types` refreshes `.cloudflare/types/index.d.ts`. That generated file stays gitignored.
 
 ## Write a post
 

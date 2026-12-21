@@ -4,7 +4,7 @@ name: CI
 # (no self-hosted runner): skyphusion-net is a public repo, so a self-hosted
 # fleet runner would let fork PRs execute on a build box, and GitHub refuses to
 # dispatch public-repo jobs to a runner group that disallows public repos
-# anyway. This is just an Astro build + wrangler deploy with no fleet need.
+# anyway. This is just an Astro build + cf deploy --prebuilt with no fleet need.
 # The `ci` job (typecheck + build + vitest) satisfies the org required check on PRs.
 on:
   merge_group:
@@ -48,13 +48,13 @@ jobs:
       # internal page link carries its trailing slash (no 307), no link points at a retired host,
       # and every page has a title and a description. No network, so it cannot flap.
       - name: Built site links, titles and descriptions
-        run: node scripts/check-links.mjs dist/client
+        run: node scripts/check-links.mjs .cloudflare/output/v1/workers/default/assets
 
-      # Fully prerendered site: serve dist/client statically. `astro preview` with
+      # Fully prerendered site: serve .cloudflare/output/v1/workers/default/assets statically. `astro preview` with
       # the Cloudflare adapter does not reliably bind :4321 in CI, which flakes
       # blog.test.ts (ECONNREFUSED) and blocks the deploy job.
       - name: Start static preview server
-        run: npx --yes serve dist/client -l 4321 &
+        run: npx --yes serve .cloudflare/output/v1/workers/default/assets -l 4321 &
 
       - name: Wait for preview server
         run: |

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// CI gate over the BUILT site (dist/client), run after `astro build`. skyphusion-net#153.
+// CI gate over the BUILT site (.cloudflare/output/v1/workers/default/assets), run after `astro build`. skyphusion-net#153.
 // No network, so it cannot flap. Exit 1 on any problem, listed by page:
 //   - an internal link to a page or file that the build did not produce;
 //   - an internal page link without its trailing slash (each one cost a 307 on the live site);
@@ -65,7 +65,7 @@ export function checkPage(page, html, exists) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
-  const dist = resolve(process.argv[2] ?? "dist/client");
+  const dist = resolve(process.argv[2] ?? ".cloudflare/output/v1/workers/default/assets");
   if (!existsSync(dist)) { console.log(`::error::UNMEASURED: ${dist} does not exist. Run the build first.`); process.exit(2); }
   const html = walk(dist).filter((f) => extname(f) === ".html");
   if (html.length === 0) { console.log(`::error::UNMEASURED: no HTML under ${dist}.`); process.exit(2); }
