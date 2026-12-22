@@ -59,6 +59,10 @@ None. The site loads no analytics script. The self-hosted Umami tag was removed 
 
 `scripts/check-links.mjs` runs in CI after the build, over `.cloudflare/output/v1/workers/default/assets`. It fails on an internal link to a page or file the build did not produce, an internal page link without its trailing slash (each one cost a 307), a link to a host in `RETIRED_HOSTS`, and a page with an empty title or no description. `check-links.test.ts` holds its controls.
 
+### Binding check
+
+`scripts/check-bindings.mjs` runs in CI after the build. It reads the built `worker.config.json` and fails on any binding other than `ASSETS`. It checks bindings only, not the Worker script or triggers. `check-bindings.test.ts` holds its controls.
+
 ### SEO and feeds
 
 - **Canonical host:** `skyphusion.net`. `www.skyphusion.net` 301s to apex via Cloudflare Dynamic Redirect. Middleware still mirrors the redirect for non-static paths.
@@ -74,8 +78,8 @@ None. The site loads no analytics script. The self-hosted Umami tag was removed 
 | Layer | Choice |
 | --- | --- |
 | Site generator | Astro 7 |
-| Hosting | Cloudflare Workers, `@astrojs/cloudflare` v14 adapter |
-| Build output | Prerendered static HTML in `.cloudflare/output/v1/workers/default/assets/` (+ adapter server entry) |
+| Hosting | Cloudflare Workers, `@astrojs/cloudflare` v15 adapter |
+| Build output | Prerendered static HTML in `.cloudflare/output/v1/workers/default/assets/` (no Worker script) |
 | Authoring | Markdown + YAML frontmatter (`src/content.config.ts` schema) |
 | Highlighting | Shiki, `github-dark-dimmed` |
 | RSS | `@astrojs/rss` |
@@ -110,7 +114,7 @@ Site runs at http://localhost:4321 with live reload.
 
 ```bash
 npm run typecheck   # CI gate (astro check)
-npm run build       # .cloudflare/output/v1/workers/default/assets/ + dist/server/
+npm run build       # .cloudflare/output/v1/workers/default/ (assets/ and worker.config.json)
 npm run preview     # build + astro preview (closest to production Worker)
 ```
 
@@ -168,7 +172,7 @@ skyphusion-net/
 
 ## Cloudflare deployment
 
-Every route uses `getStaticPaths`; the build prerenders all pages. The Worker serves `.cloudflare/output/v1/workers/default/assets/` through the `ASSETS` binding. Adapter v14 also wires default `SESSION` (KV) and `IMAGES` bindings; this blog does not use them.
+Every route uses `getStaticPaths`; the build prerenders all pages. The Worker serves `.cloudflare/output/v1/workers/default/assets/` through the `ASSETS` binding. `ASSETS` is the only binding. `astro.config.mjs` sets `session: false` and `imageService: 'compile'`, so adapter v15 adds no `SESSION` (KV) or `IMAGES` binding. CI runs `scripts/check-bindings.mjs` and fails on any other binding.
 
 ```bash
 npm run deploy   # build + cf deploy --prebuilt

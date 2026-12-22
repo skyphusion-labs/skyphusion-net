@@ -44,6 +44,10 @@ jobs:
       - name: Build Astro site
         run: npm run build
 
+      # skyphusion-net#200: the Worker is assets only. Fail if the build adds any other binding.
+      - name: Built Worker declares only ASSETS
+        run: node scripts/check-bindings.mjs
+
       # skyphusion-net#153: the built site links only pages and files the build produced, every
       # internal page link carries its trailing slash (no 307), no link points at a retired host,
       # and every page has a title and a description. No network, so it cannot flap.
