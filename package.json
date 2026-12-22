@@ -21,25 +21,25 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "preview": "npm run build && wrangler dev",
+    "preview": "npm run build && astro preview",
     "astro": "astro",
     "typecheck": "astro check",
-    "generate-types": "wrangler types",
-    "deploy": "npm run build && wrangler deploy",
+    "generate-types": "cf workers types",
+    "deploy": "npm run build && cf deploy --prebuilt",
     "test": "vitest run"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.7",
-    "astro": "7.4.14"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@vitest/coverage-istanbul": "^5.1.2",
     "typescript": "^6.0.3",
     "vitest": "^5.0.2",
-    "wrangler": "~4.141.0"
+    "cf": "1.2.0"
   },
   "overrides": {
     "fast-uri": "3.1.9",

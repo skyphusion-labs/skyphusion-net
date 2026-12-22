@@ -59,7 +59,7 @@ jobs:
           cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
 
       # blog.test.ts is an integration suite against the built site on :4321 (same as ci.yml):
-      # build, serve dist/client statically, wait for it. Without a server it fails fetch.
+      # build, serve .cloudflare/output/v1/workers/default/assets statically, wait for it. Without a server it fails fetch.
       - name: Build site
         run: |
           set -euo pipefail
@@ -67,7 +67,7 @@ jobs:
           npm run build
 
       - name: Start static preview server
-        run: npx --yes serve dist/client -l 4321 &
+        run: npx --yes serve .cloudflare/output/v1/workers/default/assets -l 4321 &
 
       - name: Wait for preview server
         run: |

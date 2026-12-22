@@ -31,5 +31,10 @@ export default defineConfig({
     },
   },
 
-  adapter: cloudflare(),
+  // The site is fully prerendered and the Worker is assets only (skyphusion-net#200).
+  // The adapter otherwise adds a SESSION (KV) and an IMAGES binding to the deploy.
+  // `session: false` turns sessions off. `compile` optimizes images at build time,
+  // so no IMAGES binding is needed. scripts/check-bindings.mjs holds this in CI.
+  session: false,
+  adapter: cloudflare({ imageService: 'compile' }),
 });

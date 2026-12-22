@@ -38,7 +38,7 @@ Monthly infra cost for the site itself: **$0** on Cloudflare Workers free tier.
          merge to main
               │
               ▼
-        ci.yml ──wrangler deploy──► Worker + dist/client assets
+        ci.yml ──cf deploy --prebuilt──► Worker + static assets
 ```
 
 ### Search
@@ -57,7 +57,11 @@ None. The site loads no analytics script. The self-hosted Umami tag was removed 
 
 ### Link check
 
-`scripts/check-links.mjs` runs in CI after the build, over `dist/client`. It fails on an internal link to a page or file the build did not produce, an internal page link without its trailing slash (each one cost a 307), a link to a host in `RETIRED_HOSTS`, and a page with an empty title or no description. `check-links.test.ts` holds its controls.
+`scripts/check-links.mjs` runs in CI after the build, over `.cloudflare/output/v1/workers/default/assets`. It fails on an internal link to a page or file the build did not produce, an internal page link without its trailing slash (each one cost a 307), a link to a host in `RETIRED_HOSTS`, and a page with an empty title or no description. `check-links.test.ts` holds its controls.
+
+### Binding check
+
+`scripts/check-bindings.mjs` runs in CI after the build. It reads the built `worker.config.json` and fails on any binding other than `ASSETS`. It checks bindings only, not the Worker script or triggers. `check-bindings.test.ts` holds its controls.
 
 ### SEO and feeds
 
@@ -74,8 +78,8 @@ None. The site loads no analytics script. The self-hosted Umami tag was removed 
 | Layer | Choice |
 | --- | --- |
 | Site generator | Astro 7 |
-| Hosting | Cloudflare Workers, `@astrojs/cloudflare` v14 adapter |
-| Build output | Prerendered static HTML in `dist/client/` (+ adapter server entry) |
+| Hosting | Cloudflare Workers, `@astrojs/cloudflare` v15 adapter |
+| Build output | Prerendered static HTML in `.cloudflare/output/v1/workers/default/assets/` (no Worker script) |
 | Authoring | Markdown + YAML frontmatter (`src/content.config.ts` schema) |
 | Highlighting | Shiki, `github-dark-dimmed` |
 | RSS | `@astrojs/rss` |
@@ -110,8 +114,8 @@ Site runs at http://localhost:4321 with live reload.
 
 ```bash
 npm run typecheck   # CI gate (astro check)
-npm run build       # dist/client/ + dist/server/
-npm run preview     # build + wrangler dev (closest to production Worker)
+npm run build       # .cloudflare/output/v1/workers/default/ (assets/ and worker.config.json)
+npm run preview     # build + astro preview (closest to production Worker)
 ```
 
 ## Writing a post
@@ -144,14 +148,14 @@ Set `draft: true` to exclude a post from build, listings, RSS, and sitemap.
 | `ci.yml` | PR / push | typecheck, build, Vitest smoke; **deploy on push to `main`** |
 | `coverage.yml` | PR / push | the org ruleset's `coverage` check context |
 
-Deploy secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` on the repo. `account_id` is never hardcoded in `wrangler.jsonc`.
+Deploy secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` on the repo. `account_id` is never hardcoded in `cloudflare.config.ts`.
 
 ## Project structure
 
 ```
 skyphusion-net/
 ├── astro.config.mjs              # site URL, sitemap, Shiki, Cloudflare adapter
-├── wrangler.jsonc                # Worker name, ASSETS binding, custom domains
+├── cloudflare.config.ts                # Worker name, ASSETS binding, custom domains
 ├── scripts/post-lastmod.mjs      # sitemap lastmod from markdown frontmatter
 ├── public/
 │   ├── favicon.svg, og-default.svg, robots.txt
@@ -168,13 +172,13 @@ skyphusion-net/
 
 ## Cloudflare deployment
 
-Every route uses `getStaticPaths`; the build prerenders all pages. The Worker serves `dist/client/` through the `ASSETS` binding. Adapter v14 also wires default `SESSION` (KV) and `IMAGES` bindings; this blog does not use them.
+Every route uses `getStaticPaths`; the build prerenders all pages. The Worker serves `.cloudflare/output/v1/workers/default/assets/` through the `ASSETS` binding. `ASSETS` is the only binding. `astro.config.mjs` sets `session: false` and `imageService: 'compile'`, so adapter v15 adds no `SESSION` (KV) or `IMAGES` binding. CI runs `scripts/check-bindings.mjs` and fails on any other binding.
 
 ```bash
-npm run deploy   # build + wrangler deploy
+npm run deploy   # build + cf deploy --prebuilt
 ```
 
-Custom domains are in `wrangler.jsonc` (`skyphusion.net`, `www.skyphusion.net`). After binding changes, run `npm run generate-types` for `worker-configuration.d.ts` (gitignored).
+Custom domains are in `cloudflare.config.ts` (`skyphusion.net`, `www.skyphusion.net`). After binding changes, run `npm run generate-types` for `.cloudflare/types/index.d.ts` (gitignored).
 
 ## Customization
 
