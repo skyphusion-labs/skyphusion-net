@@ -101,7 +101,7 @@ These are the limits a WordPress shop owner should know before they bet a client
 
 - One Durable Object per `wp` site: one writer, one region, about 5 uncached requests a second.
 - Cached product pages can show a stock number that is a short window out of date. Checkout always reads real stock. See the Pagefeather README and [#628](https://github.com/skyphusion-labs/pagefeather/issues/628).
-- Bundle size and the 128 MiB memory limit still bound which plugins fit. Heavy SEO suites and page builders can miss the cut. The [support matrix](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/support-matrix.md) lists each feature. It says supported, limited, or not measured yet.
+- Bundle size and the 128 MiB memory limit still bound which plugins fit. Heavy SEO suites and page builders can miss the cut. The [support matrix](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/support-matrix.md) lists each feature. It says supported, limited, or not measured yet.
 
 ## Two idle sites
 
