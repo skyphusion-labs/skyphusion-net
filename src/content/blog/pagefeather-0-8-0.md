@@ -38,9 +38,9 @@ The answer also tells you what happened. HTTP 503 with `x-write-loss: none` mean
 
 We tested this locally with injected failures, not on a hosted site. Some changes can still stay, for example those made before a table change.
 
-### A lost visitor no longer holds up a MySQL site
+### A lost visitor holds up a MySQL site for less time
 
-On the MySQL path, a request whose visitor has left no longer keeps the PHP lock without a limit. A request can still wait behind a canceled MySQL run. In one load window with 100 clients, the longest wait was 48 seconds.
+On the MySQL path, a request whose visitor has left no longer keeps the PHP lock without a limit. This needs a Worker that gets the signal that the visitor left. We tested it live on Workers for Platforms only. A request can still wait behind a canceled MySQL run. In one load window with 100 clients, the longest wait was 48 seconds.
 
 ### Safer removal
 
@@ -50,9 +50,9 @@ On the default Cloudflare edge, `site remove` now checks that nothing else uses 
 
 `pagefeather manage` installs a service that answers for your sites over HTTP. In 0.8.0 its API cannot update, back up, restore or remove a site. Use the CLI for those.
 
-### MySQL is the default for a new store
+### The one-click manager selects MySQL for a new store
 
-The one-click manager now selects MySQL for a new store. WooCommerce on the built-in database is [experimental and unsupported](https://github.com/skyphusion-labs/pagefeather/blob/v0.8.0/docs/guide/limits.md#woocommerce-on-the-built-in-database-is-experimental-and-unsupported-4557). On that database, a checkout that fails part way can lead to a second order and a second payment.
+This is the new default in the manager only. A direct API call that names no tier still gets the built-in database. WooCommerce on the built-in database is [experimental and unsupported](https://github.com/skyphusion-labs/pagefeather/blob/v0.8.0/docs/guide/limits.md#woocommerce-on-the-built-in-database-is-experimental-and-unsupported-4557). On that database, a checkout that fails part way can lead to a second order and a second payment.
 
 ## Test scores
 
@@ -65,7 +65,7 @@ We run the official WordPress and WooCommerce browser tests. These are the score
 | Built-in database, Workers for Platforms | 103 of 118 | not run | not run |
 | Built-in database, standalone Worker | 103 of 118 | not run | not run |
 
-Each setup ran one time on December 25. The runs used a checkout of `main`, not the published package. Stock WordPress passed 118 of 118 and 218 of 229 in an earlier run.
+Each score is from one run, on December 25. The runs used a checkout of `main`, not the published package. In an earlier run, a stock WordPress server passed 118 of 118 WordPress tests, 218 of 229 WooCommerce tests and 211 of 214 REST API tests.
 
 One of the failures is a JPEG upload test. It is unstable, and we have not confirmed the cause. The [failing tests](https://github.com/skyphusion-labs/pagefeather/blob/v0.8.0/docs/results/failures/cqjdbq.md) are listed by name.
 
