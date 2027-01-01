@@ -1,23 +1,53 @@
 ---
 title: "Skyphusion AI: Workers AI and AI Search on your WordPress site, fee zero"
 seoTitle: "Skyphusion AI: Workers AI and AI Search for WordPress"
-description: "Skyphusion AI for Cloudflare is a free GPL WordPress plugin. Put AI Search and Workers AI on your own Cloudflare account. Current release is v0.7.0."
-seoDescription: "Free GPL WordPress plugin for Cloudflare AI Search, Workers AI, and AI Gateway. Plugin fee is zero. Current release is v0.7.0."
+description: "Skyphusion AI for Cloudflare is a free GPL WordPress plugin. Put AI Search and Workers AI on your own Cloudflare account. Current release is v0.9.8."
+seoDescription: "Free GPL WordPress plugin for Cloudflare AI Search, Workers AI, and AI Gateway. Plugin fee is zero. Current release is v0.9.8."
 pubDate: 2026-11-08T19:00:00.000Z
-updatedDate: 2026-11-24T05:00:00.000Z
+updatedDate: 2027-01-01T15:30:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
 
-[Skyphusion AI](https://wordpress.org/plugins/skyphusion-ai/) is a WordPress plugin for [Workers AI](https://developers.cloudflare.com/workers-ai/), [AI Gateway](https://developers.cloudflare.com/ai-gateway/), and [AI Search](https://developers.cloudflare.com/ai-search/). Current release: [v0.7.0](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.7.0), 20 November 2026. License: GPL-2.0-or-later. It needs WordPress 6.4 and PHP 8.0.
+[Skyphusion AI](https://wordpress.org/plugins/skyphusion-ai/) is a WordPress plugin for [Workers AI](https://developers.cloudflare.com/workers-ai/), [AI Gateway](https://developers.cloudflare.com/ai-gateway/), and [AI Search](https://developers.cloudflare.com/ai-search/). Current release: [v0.9.8](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.8), 1 January 2027. License: GPL-2.0-or-later. It needs WordPress 6.4 and PHP 8.0. The directory page lists it as tested up to WordPress 7.2.
 
-Install it from WordPress.org, or from the [GitHub release zip](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.7.0).
+Install it from WordPress.org, or from the [GitHub release zip](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.8). Step by step setup and removal are in [the walkthrough post](/blog/skyphusion-ai-on-wordpress/).
 
 ## Why it exists
 
 Other plugins did not meet the need. The harness should not be a paid product of its own. You already have a Cloudflare account. You should put AI Search and agent calls on WordPress or WooCommerce without a second vendor fee.
 
 The plugin is free. It talks to Cloudflare services only. Past the allowances on a Cloudflare plan, the site pays Cloudflare. Nothing in the plugin sends content to Skyphusion.
+
+## What changed since 0.7.0
+
+The [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/readme.txt) and the [older changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/changelog.md) have every entry. The main changes are these.
+
+**Shop and search**
+
+- A new **Publish WooCommerce stock** setting decides which stock facts leave the site. A new install starts with it off. A site that had a saved AI Search address keeps its earlier behavior until you choose a mode, and that earlier mode includes hidden products and variations.
+- A search for a SKU opens the product. Search results can link to a variation.
+- The connection check can use a known product. A search-only setup needs no Workers AI token.
+- The site assistant announces new answers to screen readers.
+
+**The assistant Worker**
+
+- You can remove the Worker from the settings screen or with `wp skyphusion-ai worker remove`.
+- The Worker answers only the site that deployed it. A deploy does not replace the Worker of another site unless you choose that.
+- The Worker shows clear messages when it has no index or finds no matching page.
+
+**The index**
+
+- The plugin marks its index, so it does not store text in an index of another site. This check has [limits](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/embed-cli.md).
+- It checks a new index and stores entries again when needed. A Delete index button removes an index.
+- After you change the Site Address, or copy the site, the plugin holds changes until you say which of the two happened.
+
+**Gateway and removal**
+
+- With a gateway id, each kind of call has its own fallback. See the gateway section below.
+- Uninstall now tries to remove the Worker also when the token is only on the Connectors screen. It deletes that saved token.
+
+After an update, deploy the Worker again, if you use it. A plugin update does not change a live Worker.
 
 ## What you get
 
@@ -30,13 +60,22 @@ wp_ai_client_prompt( 'Write a product summary.' )
   ->using_provider( 'skyphusion-ai' );
 ```
 
-Optional tools sit next to that provider. Embeddings go into your Vectorize index. A site assistant can answer from stored pages. An hourly job can fill empty alt text and empty SEO descriptions. Translation and internal-link suggestions are available. Each of those stays off until an admin turns it on. The public search box needs only an AI Search endpoint.
+Optional tools sit next to that provider. Embeddings go into your Vectorize index. A site assistant finds matching pages, answers, and lists them. An hourly job can fill empty alt text and empty SEO descriptions. Translation and internal-link suggestions are available. Each of those stays off until an admin turns it on. The public search box needs only an AI Search endpoint.
+
+## Know the limits of the site assistant
+
+Read these before you turn it on.
+
+- The model gets the question and the **titles** of the matching pages. It does not get the page text ([issue 476](https://github.com/skyphusion-labs/skyphusion-ai/issues/476)). Check facts such as prices or opening times on the page itself.
+- A deployed Worker does not apply your blocked topics, the safety check, your extra instructions, Turnstile, the daily neuron budget, or the assistant daily limit ([issue 477](https://github.com/skyphusion-labs/skyphusion-ai/issues/477)).
+- The Worker has a [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/worker.md#rate-limit). A rate limit is not a spend cap. For a spend ceiling, save a gateway id before you deploy, and set a limit on that gateway in Cloudflare.
+- Result images show at the full column width in the default theme ([issue 482](https://github.com/skyphusion-labs/skyphusion-ai/issues/482)).
 
 ## For a WooCommerce shop
 
-The search card can show the product image, title, and description. On a product page the plugin adds SKU, stock status, and the managed stock count to that description. Rank Math and Yoast both receive the sentence. After the next crawl, the dropdown can quote it.
+The search card can show the product image, title, and description. When **Publish WooCommerce stock** allows a product, the plugin adds SKU, stock status, and the managed stock count to that description. Rank Math and Yoast both receive the sentence. After the next crawl, the dropdown can quote it.
 
-The product page also prints stock as plain text inside the page. A crawler that does not run JavaScript can index it. Checkout stays a person. The assistant and the chat button do not add a product to the cart.
+The product page then also prints stock as plain text inside the page. A crawler that does not run JavaScript can index it. Checkout stays a person. The assistant and the chat button do not add a product to the cart.
 
 ## For WordPress 7 and agents
 
@@ -46,24 +85,26 @@ The plugin registers four read-only abilities: `skyphusion-ai/search`, `skyphusi
 
 ## The token stays off the page
 
-The search box is Cloudflare's own snippet. The page does not contain an API token. Workers AI reads `CLOUDFLARE_API_KEY` from the environment first. It then tries a PHP constant of the same name. It then uses the token saved under Settings, then Connectors. The plugin asks the WordPress AI Client registry for that token. The settings screen says which source is in use. It does not show the token.
+The search box is Cloudflare's own snippet. The page does not contain an API token. Workers AI reads `CLOUDFLARE_API_KEY` from the environment first. It then tries a PHP constant of the same name. It then uses the token that WordPress passes from Settings, then Connectors. The settings screen says which source is in use. It does not show the token.
 
-Leave the gateway id blank and model calls go to `api.cloudflare.com`. Set one and they go through `gateway.ai.cloudflare.com`. If that host refuses a call, the plugin uses `api.cloudflare.com` for one hour. The settings screen shows the gateway status and keeps the saved gateway id during that hour.
+Leave the gateway id blank and model calls go to `api.cloudflare.com`. Set one and chat calls go to `gateway.ai.cloudflare.com`. Embedding, text tool, image, and speech calls go to `api.cloudflare.com` and name the gateway in a header. If the gateway refuses a call with a refusal code, calls of that kind go direct to Workers AI for one hour. Chat calls also do this when the connection fails with no reply. A timeout does not start that hour, and a rate limit does not either. A direct call gets no gateway log, cache, rate limit, guardrail, or spend rule. If you count on a gateway limit, know that these direct calls are outside it.
 
 ## Connect a site
 
-1. Create an AI Search instance that crawls the site. Turn on its public endpoint.
+The order matters for step 5. Save the account ID before you save the token on Connectors. Without it, WordPress refuses a good token ([issue 475](https://github.com/skyphusion-labs/skyphusion-ai/issues/475)).
+
+1. For visitor search, create an AI Search instance that crawls the site. Turn on its public endpoint.
 2. In WordPress, open Settings, then Skyphusion AI.
 3. Paste the endpoint (`https://something.search.ai.cloudflare.com/`).
-4. Choose the search box, keyboard search, and whether the chat button is on.
-5. Press Check connection.
-6. Open Settings, then Connectors. Save the Workers AI API token.
+4. Paste the account ID and save.
+5. Open Settings, then Connectors. Save the Workers AI API token.
+6. Choose the search box, keyboard search, and whether the chat button is on. Press Check connection.
 
 The shortcode is `[cloudflare_ai_search]`. Placement can be the top of the page, or only where that shortcode sits.
 
 ## What stays on your account
 
-You can store a published post in your Vectorize index. Press Count the posts before the first run. The count runs in small steps. Two embed steps never run at once. A block editor save uses the new categories and tags.
+You can store a published post in your Vectorize index. Press Count the posts before the first run. The count runs in small steps. Two embed steps never run at once.
 
 Related pages use `[skyphusion_ai_related]`. Member search uses `[skyphusion_ai_member_search]`. Both need embeddings on. A logged-out visitor does not spend neurons on member search.
 
@@ -71,29 +112,31 @@ You can turn on an optional `/llms.txt` for AI crawlers. Unticking the box turns
 
 ## Cloudflare free plans and their limits
 
-The plugin fee is $0. You still need a Cloudflare account. Free plans work. The limits below are Cloudflare's. Confirm them on Cloudflare's pricing pages before you budget. These figures come from those pages for the 0.7.0 release notes.
+The plugin fee is $0. You still need a Cloudflare account. Free plans work, inside their limits. The limits below are Cloudflare's. They come from Cloudflare's pricing pages, read on 1 January 2027. Confirm them there before you budget, because Cloudflare can change them.
 
 ### Workers AI
 
-Both Workers Free and Workers Paid include 10,000 neurons a day. The count resets at 00:00 UTC.
+Both Workers Free and Workers Paid include [10,000 neurons a day](https://developers.cloudflare.com/workers-ai/platform/pricing/). The count resets at 00:00 UTC.
 
-On Workers Free, past 10,000 neurons the next Workers AI call fails until the next day. There is no overage price on Free. Upgrade to Workers Paid if you need more.
+On Workers Free, past 10,000 neurons the next call fails until the next day. On Workers Paid, past 10,000 neurons you pay $0.011 per 1,000 neurons. Some models need a paid plan or AI Gateway credits. Check the pricing page for that list.
 
-On Workers Paid, past 10,000 neurons you pay $0.011 per 1,000 neurons.
-
-The plugin default daily budget is 10,000 neurons, matching that free allocation. You can raise it in Settings, then Skyphusion AI. At the budget, this plugin stops Workers AI calls until 00:00 UTC. Embeddings, the site assistant, backfill, translation, vision, images, and speech share that budget unless you set a tool limit.
-
-Some models need a paid billing method even when neurons remain. Check the Workers AI pricing page for that list.
+The plugin default daily budget is 10,000 neurons. At the budget, the plugin stops its Workers AI calls until 00:00 UTC, unless you choose another action for plain text calls. The public search box, the chat button, and a deployed Worker are outside that budget.
 
 ### AI Search
 
-AI Search has its own meters. Each month an account includes 5 million ingestion tokens, 10 GB-month of storage, 1,000 semantic queries, and 1,000 full-text queries. Past those caps, Cloudflare bills the rates on the AI Search pricing page.
+[AI Search](https://developers.cloudflare.com/ai-search/platform/limits-pricing/) billing started on 1 December 2026. Each month an account includes 5 million ingestion tokens, 10 GB-month of storage, 1,000 semantic queries, and 1,000 full-text queries. Past those amounts, the published rates are $0.75 per million ingestion tokens (plus $0.50 per million for images), $2.00 per GB-month, $0.75 per 1,000 semantic queries, and $0.10 per 1,000 full-text queries. The Free plan allows 100 instances and 500 crawled pages a day.
 
-A small catalog that stays inside those four caps adds $0 of AI Search usage for crawl and search. The chat button and the search-results answer are generation. Generation spends Workers AI neurons. The public search box that only lists pages is not a PHP neuron call in this plugin.
+The chat button and the search-results answer generate text. That spends Workers AI neurons.
 
-### What this plugin does not bill
+### Vectorize, Workers, and AI Gateway
 
-The plugin sends nothing to Skyphusion. There is no plugin subscription. The Vectorize index stays in your Cloudflare account when you delete the plugin.
+- [Vectorize](https://developers.cloudflare.com/vectorize/platform/pricing/): Workers Free includes 30 million queried and 5 million stored dimensions a month. Workers Paid includes 50 million queried and 10 million stored, then $0.01 per million queried and $0.05 per 100 million stored.
+- [Workers](https://developers.cloudflare.com/workers/platform/pricing/): Workers Free includes 100,000 requests a day with 10 ms of CPU time each. Workers Paid starts at $5 a month, includes 10 million requests, then charges $0.30 per million.
+- [AI Gateway](https://developers.cloudflare.com/ai-gateway/reference/pricing/): core features are free. Credits bought through Unified Billing carry a 5% fee.
+
+### What stays after removal
+
+The plugin sends nothing to Skyphusion. There is no plugin subscription. Deleting the plugin leaves the Vectorize index in your Cloudflare account, and the API token stays valid at Cloudflare. The Worker can stay in some cases. See [the clean uninstall walkthrough](/blog/skyphusion-ai-on-wordpress/#walkthrough-3-a-clean-uninstall).
 
 ## Limits, stated plainly
 
