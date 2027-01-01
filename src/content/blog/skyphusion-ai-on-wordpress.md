@@ -4,18 +4,18 @@ seoTitle: "How Skyphusion AI fits on a WordPress site"
 description: "Three walkthroughs for the free Skyphusion AI plugin on WordPress and WooCommerce: first setup, the site assistant and its Worker, and a clean uninstall."
 seoDescription: "Skyphusion AI walkthroughs for WordPress: first setup, store posts, deploy the assistant Worker, and uninstall cleanly."
 pubDate: 2026-11-24T06:00:00.000Z
-updatedDate: 2027-01-01T15:30:00.000Z
+updatedDate: 2027-01-01T18:45:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
 
 If you run WordPress on a normal host, this plugin is for you. Same story if you run WooCommerce on that stack. You install it from [WordPress.org](https://wordpress.org/plugins/skyphusion-ai/) like any other plugin. You turn things on only when you want them.
 
-The [overview post](/blog/skyphusion-ai/) covers what is new, price, limits, and Cloudflare plans. This post is the tour. Current release: [v0.9.8](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.8). Needs WordPress 6.4 and PHP 8.0. License: GPL-2.0-or-later.
+The [overview post](/blog/skyphusion-ai/) covers what is new, price, limits, and Cloudflare plans. This post is the tour. Current release: [v0.9.9](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.9). Needs WordPress 6.4 and PHP 8.0. License: GPL-2.0-or-later.
 
 ## How these walkthroughs were run
 
-The steps below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.1 and the 0.9.8 zip from WordPress.org. The store and its posts are made up. The test site used http on localhost, so the screenshots show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders.
+The steps below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.1 and the 0.9.9 zip from WordPress.org, with a Cloudflare account made for testing. The store and its posts are made up. The test site used http on localhost, so the screenshots show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders. The pictures of the assistant setting, the Assistant Worker section, and the Plugins screen are from 0.9.9. The other pictures are from the 0.9.8 run of the same day.
 
 The AI Search steps were not run. Those are the public endpoint, the visitor search box, and the chat button.
 
@@ -66,7 +66,7 @@ Treat the Connectors key field with care. It shows the key as plain text while y
 
 ## Walkthrough 2: store posts, turn on the assistant, deploy the Worker
 
-Do these in order. The index must exist before you deploy. A deploy with no index fails with a Cloudflare message that says an index has been deleted ([issue 474](https://github.com/skyphusion-labs/skyphusion-ai/issues/474)).
+Do these in order. The index must exist before you deploy. A deploy with no index fails. Since 0.9.9 the message says that the index does not exist, and to run the embedding sync first. For a very new index, Cloudflare can still answer with its own message.
 
 ### Store your posts
 
@@ -90,18 +90,18 @@ Password-protected posts stay out. Private posts stay out unless you include the
 
 ![The Site assistant section with the assistant on and Every visitor selected](/blog/skyphusion-ai/04-assistant.png)
 
-*The assistant is off until you turn it on.*
+*The assistant is off until you turn it on. The text above the boxes says what the model gets.*
 
 ### Deploy the Worker (optional)
 
 The assistant works on your site without a Worker. A Worker streams the answer from your Cloudflare account.
 
-**Before you deploy:** a deployed Worker does not apply blocked topics, the safety check, your extra instructions, Turnstile, the daily neuron budget, or the assistant daily limit ([issue 477](https://github.com/skyphusion-labs/skyphusion-ai/issues/477)). Anyone who can reach your site can ask it, inside its [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/worker.md#rate-limit). The rate limit is not a spend cap. For a spend ceiling, save an AI Gateway id first, then set a limit on that gateway in Cloudflare.
+**Before you deploy:** a deployed Worker does not apply blocked topics, the safety check, your extra instructions, Turnstile, a changed assistant prompt, the setting that saves chats, the daily neuron budget, or the assistant daily limit. The **Assistant Worker** section names the settings in use on your site that the Worker does not apply. Anyone who can reach your site can ask it, inside its [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#rate-limit). The rate limit is not a spend cap. For a spend ceiling, save an AI Gateway id first, then set a limit on that gateway in Cloudflare.
 
 1. Find **Assistant Worker**.
 2. Select **Deploy the Worker**.
 
-The screen then shows the Worker address. One Cloudflare account holds one Worker of this plugin. After a plugin update, deploy again.
+The screen then shows the Worker address. One Cloudflare account holds one Worker of this plugin. A plugin update does not change a live Worker. The Worker code is the same in 0.9.8 and 0.9.9, so that update needs no new deploy.
 
 ![The Assistant Worker section after a deploy, with a placeholder Worker address](/blog/skyphusion-ai/05-worker.png)
 
@@ -121,7 +121,9 @@ The list can hold pages that are only a loose match. Product images show at full
 
 ## Walkthrough 3: a clean uninstall
 
-Uninstall tries to remove the Worker once. It shows no message when that fails ([issue 478](https://github.com/skyphusion-labs/skyphusion-ai/issues/478)). So remove the Worker yourself first.
+Uninstall tries to remove the Worker once. The Plugins screen shows no message after **Delete** when that fails. So remove the Worker yourself first.
+
+While a Worker is saved, or a deploy is not confirmed, version 0.9.9 shows this under the active plugin on the **Plugins** screen: "The assistant Worker can stay on your Cloudflare account after you delete this plugin. Before you deactivate and delete the plugin, open Settings, then Skyphusion AI, and select Remove the Worker." With WP-CLI, `wp plugin uninstall` warns when it cannot confirm the removal.
 
 1. On the Skyphusion AI screen, find **Assistant Worker** and select **Remove the Worker**. The screen says that the Worker is not on the account now.
 2. In the Cloudflare dashboard, open **Workers and Pages** and look for `skyphusion-ai`. If it is there and it is yours, delete it.
@@ -136,9 +138,9 @@ On the test store, the Worker was gone, and the plugin settings and the saved Co
 - **The Vectorize index stays.** Delete it in the Cloudflare dashboard if you do not want it.
 - **The API token stays valid at Cloudflare.** Delete it in the dashboard to end it.
 - **A token in `wp-config.php` or in the environment stays.** Remove it yourself.
-- **The Worker can stay** in some cases, for example when Cloudflare does not answer, the token is no longer valid, or the site is on hold. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/worker.md#upgrade-and-removal) lists the cases. Always check Workers and Pages.
+- **The Worker can stay** in some cases, for example when Cloudflare does not answer, the token is no longer valid, or the site is on hold. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#upgrade-and-removal) lists the cases. Always check Workers and Pages.
 
-On a multisite network, uninstall removes the Worker of one site only. Remove the Worker on each site first.
+On a multisite network, uninstall removes the Worker of one site only. Remove the Worker on each site first. Since 0.9.9, uninstall also tries to delete the settings and saved tokens of the other sites. It has limits: at most 1,000 sites, in about 20 seconds, and it skips a site where another copy of the plugin is active. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#upgrade-and-removal) has the details.
 
 ## What your visitors notice
 
