@@ -1,141 +1,210 @@
 ---
 title: "How Skyphusion AI fits on a normal WordPress site"
 seoTitle: "How Skyphusion AI fits on a WordPress site"
-description: "A plain walkthrough for WordPress and WooCommerce folks: where the free Skyphusion AI plugin shows up, what visitors see, and which tools stay off until you flip a switch."
-seoDescription: "Plain walkthrough of Skyphusion AI on WordPress: search box, shortcodes, WooCommerce stock text, editor helpers, and opt-in tools."
+description: "Three walkthroughs for the free Skyphusion AI plugin on WordPress and WooCommerce: first setup, the site assistant and its Worker, and a clean uninstall."
+seoDescription: "Skyphusion AI walkthroughs for WordPress: first setup, store posts, deploy the assistant Worker, and uninstall cleanly."
 pubDate: 2026-11-24T06:00:00.000Z
+updatedDate: 2027-01-01T15:30:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
 
-If you run WordPress on a normal host, this plugin is for you. Same story if you run WooCommerce on that stack. You install it from [WordPress.org](https://wordpress.org/plugins/skyphusion-ai/) like any other plugin. You open Settings. You paste a couple of values. You turn things on only when you want them.
+If you run WordPress on a normal host, this plugin is for you. Same story if you run WooCommerce on that stack. You install it from [WordPress.org](https://wordpress.org/plugins/skyphusion-ai/) like any other plugin. You turn things on only when you want them.
 
-The [overview post](/blog/skyphusion-ai/) covers price and Cloudflare free-plan limits. This post is the WordPress tour. Current release: [v0.7.0](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.7.0). Needs WordPress 6.4 and PHP 8.0. License: GPL-2.0-or-later.
+The [overview post](/blog/skyphusion-ai/) covers what is new, price, limits, and Cloudflare plans. This post is the tour. Current release: [v0.9.8](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.8). Needs WordPress 6.4 and PHP 8.0. License: GPL-2.0-or-later.
+
+## How these walkthroughs were run
+
+The steps below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.1 and the 0.9.8 zip from WordPress.org. The store and its posts are made up. The test site used http on localhost, so the screenshots show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders.
+
+The AI Search steps were not run. Those are the public endpoint, the visitor search box, and the chat button.
 
 ## What changes on your site (and what does not)
 
 Skyphusion AI does not replace your theme. It does not take over checkout. It does not force a new editor.
 
-It adds a settings page. It can add a search box for visitors. It can offer helpers in wp-admin. Other plugins can ask it for AI help when WordPress supports that. Almost every extra tool starts **off**. You flip a switch when you are ready.
+It adds a settings page. It can add a search box for visitors. It can offer helpers in wp-admin. Other plugins can ask it for AI help when WordPress supports that. Almost every extra tool starts **off**.
 
-You do need a Cloudflare account for the AI pieces. The plugin fee is still $0. Your content stays on your Cloudflare account, not on ours.
+You need a Cloudflare account for the AI pieces. The plugin fee is $0. Cloudflare can charge past its included amounts.
 
-## First-time setup (about ten minutes)
+## Walkthrough 1: first setup
 
-Think of this like connecting a CDN or a mail plugin. You create the service once. Then you paste the address into WordPress.
+### Make the token
 
-1. In the Cloudflare dashboard, create an AI Search instance that crawls your site. Turn on the public endpoint.
-2. In WordPress, go to **Settings → Skyphusion AI**.
-3. Paste the endpoint URL (it looks like `https://something.search.ai.cloudflare.com/`).
-4. Turn on the search box. Decide about keyboard search (Ctrl+K / Command+K) and the chat button.
-5. Click **Check connection**.
-6. Go to **Settings → Connectors**. Save your Workers AI API token there.
+In the Cloudflare dashboard, create an API token for your account. It needs access to Workers AI. For the next walkthrough it also needs access to Vectorize and to Workers Scripts. Keep the token private.
 
-That token never appears in the page HTML. The settings screen tells you which source is in use. It does not print the secret.
+Copy your account ID too. It is 32 hex characters.
 
-You can leave the optional “gateway” field blank. Blank is fine for most sites. Fill it in later only if you already use Cloudflare AI Gateway.
+### Save the account ID first
 
-![Settings, Skyphusion AI Connection tab on the ggc.sh demo store](/blog/skyphusion-ai/04-settings-connection.png)
+1. In WordPress, go to **Settings, then Skyphusion AI**.
+2. Paste the **Account ID**.
+3. Leave **AI Gateway** blank, unless you already use a gateway.
+4. Select **Save changes**.
 
-*Settings → Skyphusion AI on the [ggc.sh](https://ggc.sh/) demo store. Paste the AI Search address here. The screen says which token source Workers AI is using.*
+If you use AI Search, paste its public endpoint in **AI Search address** on the same screen. To make one, create an AI Search instance that crawls your site and turn on its public endpoint.
+
+![Settings, Skyphusion AI, with placeholder values for the search address and the account ID](/blog/skyphusion-ai/01-settings-connection.png)
+
+*Settings, then Skyphusion AI. The address and the account ID here are placeholders.*
+
+### Then save the token on Connectors
+
+1. Go to **Settings, then Connectors**.
+2. Find **Skyphusion AI for Cloudflare** and set it up.
+3. Paste the API token and save.
+
+The card shows **Connected**.
+
+![The Connectors screen with the Skyphusion AI card marked Connected](/blog/skyphusion-ai/02-connectors.png)
+
+*Settings, then Connectors, after the token is saved.*
+
+Do this after the account ID. With no account ID, WordPress says it was not possible to connect with this key, although the key is good ([issue 475](https://github.com/skyphusion-labs/skyphusion-ai/issues/475)).
+
+Treat the Connectors key field with care. It shows the key as plain text while you type or paste it.
+
+## Walkthrough 2: store posts, turn on the assistant, deploy the Worker
+
+Do these in order. The index must exist before you deploy. A deploy with no index fails with a Cloudflare message that says an index has been deleted ([issue 474](https://github.com/skyphusion-labs/skyphusion-ai/issues/474)).
+
+### Store your posts
+
+1. On the Skyphusion AI screen, find **Embeddings**.
+2. Select **Count the posts**. The screen shows how many posts and passages a run would embed, and an estimate of neurons. No model is called.
+3. Select **Run the embedding sync**. This creates the Vectorize index and sends your published posts and products.
+
+Password-protected posts stay out. Private posts stay out unless you include them. The sync goes in steps, and WordPress cron runs the next step, so give it a few minutes on a quiet site.
+
+![The Embeddings section with the post count, the Count the posts button, and the index name](/blog/skyphusion-ai/03-embeddings.png)
+
+*Embeddings, after a run. Related posts stay off until you turn them on.*
+
+### Turn on the assistant
+
+1. Find **Site assistant**.
+2. Tick **Show the site assistant**.
+3. Set **Who can ask** to **Every visitor**. The Worker needs that choice.
+4. Select **Save the assistant choice**.
+5. Put `[skyphusion_ai_assistant]` on a page.
+
+![The Site assistant section with the assistant on and Every visitor selected](/blog/skyphusion-ai/04-assistant.png)
+
+*The assistant is off until you turn it on.*
+
+### Deploy the Worker (optional)
+
+The assistant works on your site without a Worker. A Worker streams the answer from your Cloudflare account.
+
+**Before you deploy:** a deployed Worker does not apply blocked topics, the safety check, your extra instructions, Turnstile, the daily neuron budget, or the assistant daily limit ([issue 477](https://github.com/skyphusion-labs/skyphusion-ai/issues/477)). Anyone who can reach your site can ask it, inside its [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/worker.md#rate-limit). The rate limit is not a spend cap. For a spend ceiling, save an AI Gateway id first, then set a limit on that gateway in Cloudflare.
+
+1. Find **Assistant Worker**.
+2. Select **Deploy the Worker**.
+
+The screen then shows the Worker address. One Cloudflare account holds one Worker of this plugin. After a plugin update, deploy again.
+
+![The Assistant Worker section after a deploy, with a placeholder Worker address](/blog/skyphusion-ai/05-worker.png)
+
+*After a deploy. The Worker address and the account ID are placeholders.*
+
+### Ask a question
+
+Open the page with the shortcode and ask. This is the answer on the test store.
+
+![The end of an assistant answer that names the stoneware care page, below a matching product](/blog/skyphusion-ai/06-assistant-answer.png)
+
+*The question was "Which page explains how to care for stoneware?" The picture shows the end of the answer.*
+
+The assistant finds matching pages, answers, and lists them. The model gets your question and the **titles** of those pages, not their text ([issue 476](https://github.com/skyphusion-labs/skyphusion-ai/issues/476)). Do not rely on it for facts such as prices or opening times. Open the page.
+
+The list can hold pages that are only a loose match. Product images show at full column width in the default theme ([issue 482](https://github.com/skyphusion-labs/skyphusion-ai/issues/482)). On the test store, a first question right after the sync got "No page on this site matches that question." Cloudflare applies new index entries after a short delay.
+
+## Walkthrough 3: a clean uninstall
+
+Uninstall tries to remove the Worker once. It shows no message when that fails ([issue 478](https://github.com/skyphusion-labs/skyphusion-ai/issues/478)). So remove the Worker yourself first.
+
+1. On the Skyphusion AI screen, find **Assistant Worker** and select **Remove the Worker**. The screen says that the Worker is not on the account now.
+2. In the Cloudflare dashboard, open **Workers and Pages** and look for `skyphusion-ai`. If it is there and it is yours, delete it.
+3. In WordPress, go to **Plugins**. Select **Deactivate**, then **Delete**, and confirm.
+
+![The Plugins screen saying that Skyphusion AI for Cloudflare was successfully deleted](/blog/skyphusion-ai/07-uninstall.png)
+
+*After Delete.*
+
+On the test store, the Worker was gone, and the plugin settings and the saved Connectors token were deleted. These things stay:
+
+- **The Vectorize index stays.** Delete it in the Cloudflare dashboard if you do not want it.
+- **The API token stays valid at Cloudflare.** Delete it in the dashboard to end it.
+- **A token in `wp-config.php` or in the environment stays.** Remove it yourself.
+- **The Worker can stay** in some cases, for example when Cloudflare does not answer, the token is no longer valid, or the site is on hold. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.8/docs/worker.md#upgrade-and-removal) lists the cases. Always check Workers and Pages.
+
+On a multisite network, uninstall removes the Worker of one site only. Remove the Worker on each site first.
 
 ## What your visitors notice
 
-### A familiar search box
+### A search box
 
-After you paste the endpoint, visitors can search the site. You can drop the box with the shortcode `[cloudflare_ai_search]`, or let the plugin place it for you. Keyboard search is optional.
-
-The search UI comes from Cloudflare. Your theme still owns the rest of the page. After Cloudflare crawls again, product cards can show image, title, and description.
-
-![GGC shop homepage with the Skyphusion AI search bar and chat button](/blog/skyphusion-ai/01-home-search.png)
-
-*Visitor view on ggc.sh: search at the top, optional chat button at the bottom right.*
+With an AI Search endpoint saved, visitors can search the site. You can place the box with `[cloudflare_ai_search]`, or let the plugin place it. Keyboard search (Ctrl+K or Command+K) is optional. The search UI comes from Cloudflare.
 
 ### Chat is optional
 
-The chat button starts off. When you turn it on, it answers from your indexed pages. It is not a ticket desk. It will not add a product to the cart for someone.
+The chat button starts off. When you turn it on, AI Search answers from your crawled pages. It is not a ticket desk. It will not add a product to the cart.
 
 ### Normal search results stay normal
 
-Your usual WordPress or WooCommerce results stay as they are. One setting can put an AI answer above those results. That setting also starts off. Bad requests stay hidden from visitors. You can keep the box quiet on cart and checkout.
+Your usual WordPress or WooCommerce results stay as they are. One setting can put an AI answer above them. That setting also starts off.
 
-## Shortcodes you already know how to use
-
-Same idea as any other plugin shortcode. Put them in a page, a block, or a template.
+## Shortcodes
 
 | Shortcode | What it does |
 | --- | --- |
 | `[cloudflare_ai_search]` | The visitor search box |
-| `[skyphusion_ai_related]` | “Related” links from your stored pages |
-| `[skyphusion_ai_member_search]` | A simple page list for signed-in members in a role you choose |
-| `[skyphusion_ai_assistant]` | A site assistant that answers from your content |
-
-Related links use pages you already stored. Opening a post does not burn a fresh AI call for that list. Member search returns links, not a generated essay. Logged-out visitors keep normal search.
+| `[skyphusion_ai_related]` | Related links from your stored pages |
+| `[skyphusion_ai_member_search]` | A page list for signed-in members in a role you choose |
+| `[skyphusion_ai_assistant]` | A site assistant that answers and lists matching pages |
 
 ## For theme and plugin developers
 
-On WordPress 7.0 and later, the plugin registers a provider named `skyphusion-ai` on the [WordPress AI Client](https://make.wordpress.org/ai/). Other code can ask for text, images, and similar jobs without talking to Cloudflare by hand.
+On WordPress 7.0 and later, the plugin registers a provider named `skyphusion-ai` on the [WordPress AI Client](https://make.wordpress.org/ai/).
 
 ```php
 wp_ai_client_prompt( 'Write a product summary.' )
   ->using_provider( 'skyphusion-ai' );
 ```
 
-You can also call a couple of helpers from PHP:
+You can also call helpers from PHP:
 
 ```php
-$vectors = cloudflare_ai_provider_embeddings( array( 'linen shirt' ) );
+$vectors = skyphusion_ai_provider_embeddings( array( 'linen shirt' ) );
 $answer  = skyphusion_ai_query( 'shipping times' );
 ```
 
 `skyphusion_ai_query()` uses your public search endpoint. It does not put a token on the request. Themes can translate a string with `skyphusion_ai_translate()`.
 
-If you use WP-CLI, `wp skyphusion-ai status` and `wp skyphusion-ai smoke` are there for checks. Smoke only looks at WordPress. It does not call Cloudflare.
+With WP-CLI, `wp skyphusion-ai status` and `wp skyphusion-ai smoke` check the setup. Smoke only looks at WordPress. It does not call Cloudflare.
 
 ## WooCommerce shops
 
-On a product page, the plugin prints stock as plain text in the page. Variations list attributes, SKU, price, and stock. That helps search engines that do not run JavaScript.
+**Publish WooCommerce stock** is off on a new install. While it is off, the plugin publishes no stock. Turn it on and choose which products it covers. The product page then prints stock as plain text, so a search engine that does not run JavaScript can read it. It also adds SKU, stock status, and the managed count to the meta description.
 
-![WordPress Pennant product page showing the Stock block with SKU](/blog/skyphusion-ai/03-product-stock.png)
+![A product page with a Stock block that shows SKU, price, status, and count](/blog/skyphusion-ai/08-product-stock.png)
 
-*Product page on ggc.sh. The Stock block prints SKU and status as plain text for crawlers.*
+*A product page on the test store, with the storefront choice on.*
 
-It also adds SKU, stock status, and managed stock count to the meta description. Rank Math and Yoast both get that sentence. After the next crawl, the search dropdown can show it.
-
-Search results can show “N available.” under products that manage stock. Checkout stays a person. Nothing in this plugin adds items to the cart for a shopper.
+Checkout stays a person. Nothing in this plugin adds items to a cart.
 
 ## Helpful bits inside wp-admin
 
-These are for you and your editors. Each one is opt-in.
+Each one is opt-in.
 
-**Store posts for smarter related content.** Press **Count the posts** before the first run. The plugin walks the library in small batches. Published posts can go into your Cloudflare vector store. The plugin skips password posts. You can exclude a post. If you remove the plugin later, that store stays in your Cloudflare account.
+**Empty alt text and empty SEO descriptions.** An hourly job can fill blanks only. It does not replace text you wrote.
 
-![Embeddings tab with related-posts options and Run the embedding sync](/blog/skyphusion-ai/06-embeddings.png)
+**Internal link ideas.** In the editor, the plugin can suggest a link when a phrase already matches another post. It does not change either post.
 
-*Embeddings tab on the same settings screen. Related posts and sync stay off until you choose them.*
-
-**Site assistant.** Off until you turn it on. It answers from your stored pages and cites them. Product answers can show image, SKU, and stock, then link to the product. Still no add-to-cart.
-
-**Empty alt text and empty SEO descriptions.** An hourly job can fill blanks only. It will not overwrite text you already wrote. It writes the same fields Yoast, Rank Math, All in One SEO, or SEOPress already use.
-
-**Internal link ideas.** In the editor, the plugin can suggest a link when a phrase already matches another post. It does not change either post for you. It can also list published posts that nothing links to yet.
-
-**Optional llms.txt.** One checkbox publishes a small file at the home URL for AI crawlers. Untick it and it goes away.
+**Optional llms.txt.** One checkbox publishes a small file for AI crawlers. Untick it and it goes away.
 
 ## A daily AI budget you control
 
-Cloudflare measures some AI use in “neurons.” This plugin has a daily stop. That stop keeps a busy day from surprising you. The default is 10,000 neurons. That matches Cloudflare’s free daily allowance. You can raise it under Settings → Skyphusion AI.
+Cloudflare measures Workers AI use in neurons. The plugin has a daily stop, 10,000 neurons by default. The public search box, the chat button, and a deployed Worker are outside it. Numbers are in the [overview post](/blog/skyphusion-ai/#cloudflare-free-plans-and-their-limits).
 
-The plugin does not count the public search box as a PHP neuron call. The chat button and the heavier admin tools are where spend shows up. Numbers and free-plan notes are in the [overview post](/blog/skyphusion-ai/#cloudflare-free-plans-and-their-limits).
-
-## What it will not do
-
-It will not rewrite your posts unless you turn on a backfill job. It will not act like a live chat help desk. It will not add products to carts. It will not send your site to Skyphusion. Your stored page data stays in your Cloudflare account.
-
-## Try it
-
-1. Install [Skyphusion AI](https://wordpress.org/plugins/skyphusion-ai/) from the Plugins screen (or the [v0.7.0 zip](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.7.0)).
-2. Paste the AI Search endpoint and save the API token under Connectors.
-3. Turn on one thing at a time. Start with the search box.
-
-Source: [github.com/skyphusion-labs/skyphusion-ai](https://github.com/skyphusion-labs/skyphusion-ai). More on cost and Cloudflare plans: [the overview](/blog/skyphusion-ai/).
+Source: [github.com/skyphusion-labs/skyphusion-ai](https://github.com/skyphusion-labs/skyphusion-ai).
