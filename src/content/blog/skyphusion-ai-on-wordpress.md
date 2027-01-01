@@ -4,7 +4,7 @@ seoTitle: "How Skyphusion AI fits on a WordPress site"
 description: "Three walkthroughs for the free Skyphusion AI plugin on WordPress and WooCommerce: first setup, the site assistant and its Worker, and a clean uninstall."
 seoDescription: "Skyphusion AI walkthroughs for WordPress: first setup, store posts, deploy the assistant Worker, and uninstall cleanly."
 pubDate: 2026-11-24T06:00:00.000Z
-updatedDate: 2027-01-01T18:45:00.000Z
+updatedDate: 2027-01-01T18:46:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
@@ -15,9 +15,17 @@ The [overview post](/blog/skyphusion-ai/) covers what is new, price, limits, and
 
 ## How these walkthroughs were run
 
-The steps below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.1 and the 0.9.9 zip from WordPress.org, with a Cloudflare account made for testing. The store and its posts are made up. The test site used http on localhost, so the screenshots show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders. The pictures of the assistant setting, the Assistant Worker section, and the Plugins screen are from 0.9.9. The other pictures are from the 0.9.8 run of the same day.
+The three walkthroughs below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.1 and the 0.9.9 zip from WordPress.org, with a Cloudflare account made for testing. The store and its posts are made up. The test site used http on localhost, so the screenshots show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders. The pictures of the assistant setting, the Assistant Worker section, and the Plugins screen are from 0.9.9. The other pictures are from the 0.9.8 run of the same day.
 
-The AI Search steps were not run. Those are the public endpoint, the visitor search box, and the chat button.
+These parts were not run with 0.9.9:
+
+- The AI Search steps: the public endpoint, the visitor search box, and the chat button. They were also not run with 0.9.8.
+- The WooCommerce stock steps. Their picture is from the 0.9.8 run.
+- A network (multisite) install.
+- `wp plugin uninstall`, and the `wp skyphusion-ai` commands.
+- A Worker deploy with no index.
+
+The text about a network install and WP-CLI comes from the plugin documentation.
 
 ## What changes on your site (and what does not)
 
