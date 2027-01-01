@@ -4,7 +4,7 @@ seoTitle: "How Skyphusion AI fits on a WordPress site"
 description: "Three walkthroughs for the free Skyphusion AI plugin on WordPress and WooCommerce: first setup, the site assistant and its Worker, and a clean uninstall."
 seoDescription: "Skyphusion AI walkthroughs for WordPress: first setup, store posts, deploy the assistant Worker, and uninstall cleanly."
 pubDate: 2026-11-24T06:00:00.000Z
-updatedDate: 2027-01-01T18:42:00.000Z
+updatedDate: 2027-01-01T18:46:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
