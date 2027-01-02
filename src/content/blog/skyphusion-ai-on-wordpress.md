@@ -4,28 +4,32 @@ seoTitle: "How Skyphusion AI fits on a WordPress site"
 description: "Three walkthroughs for the free Skyphusion AI plugin on WordPress and WooCommerce: first setup, the site assistant and its Worker, and a clean uninstall."
 seoDescription: "Skyphusion AI walkthroughs for WordPress: first setup, store posts, deploy the assistant Worker, and uninstall cleanly."
 pubDate: 2026-11-24T06:00:00.000Z
-updatedDate: 2027-01-01T18:46:00.000Z
+updatedDate: 2027-01-02T01:27:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
 
 If you run WordPress on a normal host, this plugin is for you. Same story if you run WooCommerce on that stack. You install it from [WordPress.org](https://wordpress.org/plugins/skyphusion-ai/) like any other plugin. You turn things on only when you want them.
 
-The [overview post](/blog/skyphusion-ai/) covers what is new, price, limits, and Cloudflare plans. This post is the tour. Current release: [v0.9.9](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.9). Needs WordPress 6.4 and PHP 8.0. License: GPL-2.0-or-later.
+The [overview post](/blog/skyphusion-ai/) covers what is new, price, limits, and Cloudflare plans. This post is the tour. Current release: [v0.9.10](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.10). Needs WordPress 6.4 and PHP 8.0. License: GPL-2.0-or-later.
 
 ## How these walkthroughs were run
 
-The three walkthroughs below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.1 and the 0.9.9 zip from WordPress.org, with a Cloudflare account made for testing. The store and its posts are made up. The test site used http on localhost, so the screenshots show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders. The pictures of the assistant setting, the Assistant Worker section, and the Plugins screen are from 0.9.9. The other pictures are from the 0.9.8 run of the same day.
+The three walkthroughs below were run on 1 January 2027 on a throwaway local WordPress 7.2 with WooCommerce 11.4.2 and the 0.9.10 zip from WordPress.org, with a Cloudflare account made for testing. The store and its posts are made up. The test site used http on localhost, so the screens show a warning about https. A real site needs https. In the screenshots, the account ID, the search address, and the Worker address are placeholders.
 
-These parts were not run with 0.9.9:
+These steps were run with 0.9.10: the account ID and the Connectors token, the embedding sync, the assistant setting, a question before and after the Worker deploy, the deploy, the stock setting, **Remove the Worker**, and deactivate and delete.
 
-- The AI Search steps: the public endpoint, the visitor search box, and the chat button. They were also not run with 0.9.8.
-- The WooCommerce stock steps. Their picture is from the 0.9.8 run.
-- A network (multisite) install.
+The settings picture and the answer picture are from 0.9.10. The other pictures are from runs of the same day with 0.9.8 or 0.9.9, on a test store whose products can differ. Their screens were checked against 0.9.10.
+
+These parts were not run with 0.9.10:
+
+- The AI Search steps: the public endpoint, the visitor search box, and the chat button.
+- A network (multisite) install, and a site with a second copy of the plugin.
 - `wp plugin uninstall`, and the `wp skyphusion-ai` commands.
 - A Worker deploy with no index.
+- A token in `CLOUDFLARE_API_KEY`, and a changed Site Address.
 
-The text about a network install and WP-CLI comes from the plugin documentation.
+The text about those parts comes from the plugin documentation.
 
 ## What changes on your site (and what does not)
 
@@ -68,7 +72,7 @@ The card shows **Connected**.
 
 *Settings, then Connectors, after the token is saved.*
 
-Do this after the account ID. With no account ID, WordPress says it was not possible to connect with this key, although the key is good ([issue 475](https://github.com/skyphusion-labs/skyphusion-ai/issues/475)).
+Do this after the account ID. With no account ID, WordPress says it was not possible to connect with this key, although the key is good.
 
 Treat the Connectors key field with care. It shows the key as plain text while you type or paste it.
 
@@ -104,12 +108,12 @@ Password-protected posts stay out. Private posts stay out unless you include the
 
 The assistant works on your site without a Worker. A Worker streams the answer from your Cloudflare account.
 
-**Before you deploy:** a deployed Worker does not apply blocked topics, the safety check, your extra instructions, Turnstile, a changed assistant prompt, the setting that saves chats, the daily neuron budget, or the assistant daily limit. The **Assistant Worker** section names the settings in use on your site that the Worker does not apply. Anyone who can reach your site can ask it, inside its [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#rate-limit). The rate limit is not a spend cap. For a spend ceiling, save an AI Gateway id first, then set a limit on that gateway in Cloudflare.
+**Before you deploy:** a deployed Worker does not apply blocked topics, the safety check, your extra instructions, Turnstile, a changed assistant prompt, the setting that saves chats, the daily neuron budget, or the assistant daily limit. The **Assistant Worker** section names the settings in use on your site that the Worker does not apply. Anyone who can reach your site can ask it, inside its [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/docs/worker.md#rate-limit). The rate limit is not a spend cap. For a spend ceiling, save an AI Gateway id first, then set a limit on that gateway in Cloudflare.
 
 1. Find **Assistant Worker**.
 2. Select **Deploy the Worker**.
 
-The screen then shows the Worker address. One Cloudflare account holds one Worker of this plugin. A plugin update does not change a live Worker. The Worker code is the same in 0.9.8 and 0.9.9, so that update needs no new deploy.
+The screen then shows the Worker address. One Cloudflare account holds one Worker of this plugin. A plugin update does not change a live Worker. The Worker code did not change in 0.9.10, so a Worker that 0.9.8 or 0.9.9 deployed needs no new deploy.
 
 ![The Assistant Worker section after a deploy, with a placeholder Worker address](/blog/skyphusion-ai/05-worker.png)
 
@@ -119,19 +123,21 @@ The screen then shows the Worker address. One Cloudflare account holds one Worke
 
 Open the page with the shortcode and ask. This is the answer on the test store.
 
-![The end of an assistant answer that names the stoneware care page, below a matching product](/blog/skyphusion-ai/06-assistant-answer.png)
+![An assistant answer that lists matching pages, two of them with small product thumbnails, and names the stoneware care page](/blog/skyphusion-ai/06-assistant-answer.png)
 
-*The question was "Which page explains how to care for stoneware?" The picture shows the end of the answer.*
+*The question was "Which page explains how to care for stoneware?" The serving bowl has no product image, so the list shows its name only.*
 
 The assistant finds matching pages, answers, and lists them. The model gets your question and the **titles** of those pages, not their text ([issue 476](https://github.com/skyphusion-labs/skyphusion-ai/issues/476)). Do not rely on it for facts such as prices or opening times. Open the page.
 
-The list can hold pages that are only a loose match. Product images show at full column width in the default theme ([issue 482](https://github.com/skyphusion-labs/skyphusion-ai/issues/482)). On the test store, a first question right after the sync got "No page on this site matches that question." Cloudflare applies new index entries after a short delay.
+Without a Worker, the form also shows a box **Save this chat on this site.** It saves nothing unless you turn on the setting that saves chats.
+
+The list can hold pages that are only a loose match. Since 0.9.10, product images are small thumbnails. The browser still loads the full image file for each one. If you use a page cache, clear it after the update. Right after the sync, a question can miss pages. Cloudflare applies new index entries after a short delay.
 
 ## Walkthrough 3: a clean uninstall
 
 Uninstall tries to remove the Worker once. The Plugins screen shows no message after **Delete** when that fails. So remove the Worker yourself first.
 
-While a Worker is saved, or a deploy is not confirmed, version 0.9.9 shows this under the active plugin on the **Plugins** screen: "The assistant Worker can stay on your Cloudflare account after you delete this plugin. Before you deactivate and delete the plugin, open Settings, then Skyphusion AI, and select Remove the Worker." With WP-CLI, `wp plugin uninstall` warns when it cannot confirm the removal.
+While a Worker is saved, or a deploy is not confirmed, the plugin shows this under the active plugin on the **Plugins** screen: "The assistant Worker can stay on your Cloudflare account after you delete this plugin. Before you deactivate and delete the plugin, open Settings, then Skyphusion AI, and select Remove the Worker." With WP-CLI, `wp plugin uninstall` warns when it cannot confirm the removal.
 
 1. On the Skyphusion AI screen, find **Assistant Worker** and select **Remove the Worker**. The screen says that the Worker is not on the account now.
 2. In the Cloudflare dashboard, open **Workers and Pages** and look for `skyphusion-ai`. If it is there and it is yours, delete it.
@@ -146,9 +152,13 @@ On the test store, the Worker was gone, and the plugin settings and the saved Co
 - **The Vectorize index stays.** Delete it in the Cloudflare dashboard if you do not want it.
 - **The API token stays valid at Cloudflare.** Delete it in the dashboard to end it.
 - **A token in `wp-config.php` or in the environment stays.** Remove it yourself.
-- **The Worker can stay** in some cases, for example when Cloudflare does not answer, the token is no longer valid, or the site is on hold. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#upgrade-and-removal) lists the cases. Always check Workers and Pages.
+- **The Worker can stay** in some cases, for example when Cloudflare does not answer, the token is no longer valid, or the site is on hold. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/docs/worker.md#upgrade-and-removal) lists the cases. Always check Workers and Pages.
 
-On a multisite network, uninstall removes the Worker of one site only. Remove the Worker on each site first. Since 0.9.9, uninstall also tries to delete the settings and saved tokens of the other sites. It has limits: at most 1,000 sites, in about 20 seconds, and it skips a site where another copy of the plugin is active. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#upgrade-and-removal) has the details.
+Since 0.9.10, uninstall deletes nothing of a site where another copy of the plugin is active. Deleting the last copy deletes the token and the settings, and only tries to remove the Worker of the site where you uninstall.
+
+With WP-CLI, `wp plugin uninstall` also warns when the site has an incomplete Worker record or a deploy that is not confirmed, and no Worker is found on the account in the settings. With no record, that case gives no warning.
+
+On a multisite network, uninstall removes the Worker of one site only. Remove the Worker on each site first. Since 0.9.9, uninstall also tries to delete the settings and saved tokens of the other sites. It has limits: at most 1,000 sites, in about 20 seconds, and it skips a site where another copy of the plugin is active. The [Worker document](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/docs/worker.md#upgrade-and-removal) has the details. A must-use copy that is on only some of the other sites is not seen, and those sites can lose data. The Network Admin notice about the Worker shows only when the plugin is active on the network or on the main site. Since 0.9.10 it also shows when no site has a Worker.
 
 ## What your visitors notice
 
