@@ -20,7 +20,7 @@
 - Pagefeather 0.5.0 (Azure MySQL, npx install): https://skyphusion.net/blog/pagefeather-0-5-0/
 - Pagefeather (matrix and Workers for Platforms framework): https://skyphusion.net/blog/wordpress-on-cloudflare/
 - Pagefeather releases: https://github.com/skyphusion-labs/pagefeather/releases
-- Skyphusion AI for WordPress (v0.9.9): https://skyphusion.net/blog/skyphusion-ai/
+- Skyphusion AI for WordPress (v0.9.10): https://skyphusion.net/blog/skyphusion-ai/
 - Zaraz Consent must-use drop-in (v0.1.0): https://skyphusion.net/blog/zaraz-consent/
 - Postern v1.7.0 read scope: https://skyphusion.net/blog/postern-v1-7/
 - Prism 1.0 product line: https://skyphusion.net/blog/prism-v1/

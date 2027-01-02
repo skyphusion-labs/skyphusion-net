@@ -1,17 +1,17 @@
 ---
 title: "Skyphusion AI: Workers AI and AI Search on your WordPress site, fee zero"
 seoTitle: "Skyphusion AI: Workers AI and AI Search for WordPress"
-description: "Skyphusion AI for Cloudflare is a free GPL WordPress plugin. Put AI Search and Workers AI on your own Cloudflare account. Current release is v0.9.9."
-seoDescription: "Free GPL WordPress plugin for Cloudflare AI Search, Workers AI, and AI Gateway. Plugin fee is zero. Current release is v0.9.9."
+description: "Skyphusion AI for Cloudflare is a free GPL WordPress plugin. Put AI Search and Workers AI on your own Cloudflare account. Current release is v0.9.10."
+seoDescription: "Free GPL WordPress plugin for Cloudflare AI Search, Workers AI, and AI Gateway. Plugin fee is zero. Current release is v0.9.10."
 pubDate: 2026-11-08T19:00:00.000Z
-updatedDate: 2027-01-01T18:45:00.000Z
+updatedDate: 2027-01-02T01:27:00.000Z
 tags: ["cloudflare", "wordpress", "woocommerce", "ai"]
 draft: false
 ---
 
-[Skyphusion AI](https://wordpress.org/plugins/skyphusion-ai/) is a WordPress plugin for [Workers AI](https://developers.cloudflare.com/workers-ai/), [AI Gateway](https://developers.cloudflare.com/ai-gateway/), and [AI Search](https://developers.cloudflare.com/ai-search/). Current release: [v0.9.9](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.9), 1 January 2027. License: GPL-2.0-or-later. It needs WordPress 6.4 and PHP 8.0. The directory page lists it as tested up to WordPress 7.2.
+[Skyphusion AI](https://wordpress.org/plugins/skyphusion-ai/) is a WordPress plugin for [Workers AI](https://developers.cloudflare.com/workers-ai/), [AI Gateway](https://developers.cloudflare.com/ai-gateway/), and [AI Search](https://developers.cloudflare.com/ai-search/). Current release: [v0.9.10](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.10), 1 January 2027. License: GPL-2.0-or-later. It needs WordPress 6.4 and PHP 8.0. The directory page lists it as tested up to WordPress 7.2.
 
-Install it from WordPress.org, or from the [GitHub release zip](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.9). Step by step setup and removal are in [the walkthrough post](/blog/skyphusion-ai-on-wordpress/).
+Install it from WordPress.org, or from the [GitHub release zip](https://github.com/skyphusion-labs/skyphusion-ai/releases/tag/v0.9.10). Step by step setup and removal are in [the walkthrough post](/blog/skyphusion-ai-on-wordpress/).
 
 ## Why it exists
 
@@ -21,7 +21,7 @@ The plugin is free. It talks to Cloudflare services only. Past the allowances on
 
 ## What changed since 0.7.0
 
-The [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/readme.txt) and the [older changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/changelog.md) have every entry. The main changes are these.
+The [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/readme.txt) and the [older changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/docs/changelog.md) have every entry. The main changes are these.
 
 **Shop and search**
 
@@ -29,6 +29,7 @@ The [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/rea
 - A search for a SKU opens the product. Search results can link to a variation.
 - The connection check can use a known product. A search-only setup needs no Workers AI token.
 - The site assistant announces new answers to screen readers.
+- Version 0.9.10: the site assistant shows result images as small thumbnails. The browser still loads the full image file. If you use a page cache, clear it.
 
 **The assistant Worker**
 
@@ -36,11 +37,18 @@ The [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/rea
 - The Worker answers only the site that deployed it. A deploy does not replace the Worker of another site unless you choose that.
 - The Worker shows clear messages when it has no index or finds no matching page.
 
+**The WordPress AI Client**
+
+- Version 0.9.10: with only `CLOUDFLARE_API_KEY` and a known account ID, AI Client calls now work. Other plugins that use the WordPress AI Client can then spend neurons on your account. On a network, this is so on each site where the plugin is active and an account ID is known. Each site has its own daily limit.
+- Version 0.9.10: AI Client calls use `CLOUDFLARE_API_KEY` before the Connectors token. If you have two different tokens, check the account and the permissions of that key before you update.
+
 **The index**
 
-- The plugin marks its index, so it does not store text in an index of another site. This check has [limits](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/embed-cli.md).
+- The plugin marks its index, so it does not store text in an index of another site. This check has [limits](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/docs/embed-cli.md).
 - It checks a new index and stores entries again when needed. A Delete index button removes an index.
 - After you change the Site Address, or copy the site, the plugin holds changes until you say which of the two happened.
+- Version 0.9.10: a site with a changed address, and no index, Worker or record of them, can confirm the new address itself. It cannot do this when your web host sends the Cloudflare calls for the site.
+- Version 0.9.10: `wp skyphusion-ai embed reconcile` also removes stored posts that are not public while an assistant Worker is live. `--dry-run` does not count them.
 
 **Gateway and removal**
 
@@ -49,10 +57,12 @@ The [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/rea
 - Version 0.9.9: while a Worker is saved, or a deploy is not confirmed, the Plugins screen tells you to remove the Worker before you delete the plugin. `wp plugin uninstall` warns when it cannot confirm the removal.
 - Version 0.9.9: the settings screen names the settings that the Worker does not apply.
 - Version 0.9.9: the calls that your site sends to Cloudflare and to your Worker no longer follow a redirect. The search box in the browser of the visitor is a script from Cloudflare, and this does not change it.
+- Version 0.9.10: uninstall deletes nothing of a site where another copy of the plugin is active. It does not see a must-use copy that is on only some of the other sites of a network, and those sites can lose data.
+- Version 0.9.10: `wp plugin uninstall` also warns when the site has an incomplete Worker record or a deploy that is not confirmed, and no Worker is found on the account in the settings. With no record, this case gives no warning.
 
 WordPress.org can offer a new version to a site some hours after the release. Check the version on your Plugins screen.
 
-A plugin update does not change a live Worker. The Worker code is the same in 0.9.8 and 0.9.9, so this one update needs no new deploy. After an update from an older version, deploy the Worker again, if you use it.
+A plugin update does not change a live Worker. The Worker code did not change in 0.9.10, so a Worker that 0.9.8 or 0.9.9 deployed needs no new deploy. After an update, deploy the Worker again only when the [changelog](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/readme.txt) says that the Worker changed. The settings screen says when the live Worker is behind.
 
 ## What you get
 
@@ -73,8 +83,9 @@ Read these before you turn it on.
 
 - The model gets the question and the **titles** of the matching pages. It does not get the page text ([issue 476](https://github.com/skyphusion-labs/skyphusion-ai/issues/476)). Check facts such as prices or opening times on the page itself.
 - A deployed Worker does not apply your blocked topics, the safety check, your extra instructions, Turnstile, a changed assistant prompt, the setting that saves chats, the daily neuron budget, or the assistant daily limit. Since 0.9.9 the plugin names the settings in use that the Worker does not apply, on the settings screen and in `wp skyphusion-ai worker deploy`. It still does not apply them.
-- The Worker has a [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.9/docs/worker.md#rate-limit). A rate limit is not a spend cap. For a spend ceiling, save a gateway id before you deploy, and set a limit on that gateway in Cloudflare.
-- Result images show at the full column width in the default theme ([issue 482](https://github.com/skyphusion-labs/skyphusion-ai/issues/482)).
+- The Worker has a [rate limit](https://github.com/skyphusion-labs/skyphusion-ai/blob/v0.9.10/docs/worker.md#rate-limit). A rate limit is not a spend cap. For a spend ceiling, save a gateway id before you deploy, and set a limit on that gateway in Cloudflare.
+- Result images are small thumbnails. A product with no image shows its name only. The browser still loads the full image file for each thumbnail.
+- Without a Worker, the form shows a box **Save this chat on this site.** It saves nothing unless you turn on the setting that saves chats.
 
 ## For a WooCommerce shop
 
@@ -90,13 +101,23 @@ The plugin registers four read-only abilities: `skyphusion-ai/search`, `skyphusi
 
 ## The token stays off the page
 
-The search box is Cloudflare's own snippet. The page does not contain an API token. Workers AI reads `CLOUDFLARE_API_KEY` from the environment first. It then tries a PHP constant of the same name. It then uses the token that WordPress passes from Settings, then Connectors. The settings screen says which source is in use. It does not show the token.
+The search box is Cloudflare's own snippet. The page does not contain an API token. The settings screen says which token source is in use. It does not show the token.
+
+Workers AI calls, and calls from the WordPress AI Client, use the first token that the plugin finds in this order:
+
+1. `CLOUDFLARE_API_KEY` from the environment.
+2. A PHP constant of the same name.
+3. The token from Settings, then Connectors, or `SKYPHUSION_AI_API_KEY`.
+
+For an AI Client call, the account ID comes from in front of the token in use (written `account:token`), then from the plugin settings, then from `CLOUDFLARE_ACCOUNT_ID`. With `CLOUDFLARE_API_KEY` set, an account ID that is only in front of the Connectors token is not used. Save it in the settings.
+
+Since 0.9.10, a site with only `CLOUDFLARE_API_KEY` and a known account ID can spend neurons through other plugins that use the WordPress AI Client. Connectors can then show **Connected** with no token saved there. This does not mean that Cloudflare accepted the token.
 
 Leave the gateway id blank and model calls go to `api.cloudflare.com`. Set one and chat calls go to `gateway.ai.cloudflare.com`. Embedding, text tool, image, and speech calls go to `api.cloudflare.com` and name the gateway in a header. If the gateway refuses a call with a refusal code, calls of that kind go direct to Workers AI for one hour. Chat calls also do this when the connection fails with no reply. A timeout does not start that hour, and a rate limit does not either. A direct call gets no gateway log, cache, rate limit, guardrail, or spend rule. If you count on a gateway limit, know that these direct calls are outside it.
 
 ## Connect a site
 
-The order matters for step 5. Save the account ID before you save the token on Connectors. Without it, WordPress refuses a good token ([issue 475](https://github.com/skyphusion-labs/skyphusion-ai/issues/475)).
+The order matters for step 5. Save the account ID before you save the token on Connectors. Without it, WordPress refuses a good token.
 
 1. For visitor search, create an AI Search instance that crawls the site. Turn on its public endpoint.
 2. In WordPress, open Settings, then Skyphusion AI.
